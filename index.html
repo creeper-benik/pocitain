@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#ff8fc7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Počítání">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<title>Kouzelné počítání</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg1:#c9f7e3; --bg2:#9fdcff; --accent:#ff6fb5; --accent2:#8b5cf6; --card:#fffffff0; --ink:#3b2a5a;
+  --good:#22c55e; --bad:#ef4444;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font-family:'Baloo 2','Comic Sans MS',system-ui,sans-serif;color:var(--ink);
+  user-select:none;-webkit-user-select:none;touch-action:manipulation}
+body{background:linear-gradient(180deg,var(--bg1),var(--bg2));transition:background .6s}
+button{font-family:inherit;color:inherit;border:none;cursor:pointer;touch-action:manipulation}
+#app{position:relative;height:100dvh;height:100vh;width:100%;max-width:1100px;margin:0 auto;overflow:hidden}
+@supports(height:100dvh){#app{height:100dvh}}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom))}
+.screen.on{display:flex}
+
+/* ---------- decorative world background ---------- */
+#deco{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+#deco svg{position:absolute;bottom:0;left:0;width:100%;height:45%}
+.floaty{position:absolute;font-size:28px;opacity:.55;animation:floaty 9s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-25px) rotate(12deg)}}
+
+/* ---------- common ---------- */
+.btn{background:#fff;border-radius:22px;box-shadow:0 6px 0 #0002,0 10px 20px #0001;font-size:34px;min-width:64px;min-height:64px;
+  display:flex;align-items:center;justify-content:center;transition:transform .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #0002}
+.topbar{display:flex;align-items:center;gap:10px;min-height:60px}
+.topbar .sp{flex:1}
+.starpill{background:#fff;border-radius:999px;padding:4px 16px;font-size:28px;font-weight:800;box-shadow:0 4px 0 #0002;display:flex;align-items:center;gap:6px}
+.starpill b{color:#f59e0b}
+
+/* ---------- home ---------- */
+#home{align-items:center}
+#home .center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.bigmascot{font-size:min(34vw,34vh,220px);line-height:1;animation:bob 2.2s ease-in-out infinite;filter:drop-shadow(0 10px 8px #0002)}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-14px) rotate(3deg)}}
+.title{margin-bottom:14px;position:relative;z-index:2;font-size:clamp(30px,7vw,54px);font-weight:800;color:#fff;text-shadow:0 3px 0 var(--accent2),0 6px 12px #0003;text-align:center;line-height:1}
+.playbtn{width:min(38vw,170px);height:min(38vw,170px);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7,transparent 40%),var(--accent);
+  color:#fff;font-size:min(18vw,80px);box-shadow:0 10px 0 #0003,0 0 0 10px #fff8;animation:pulse 1.6s ease-in-out infinite;display:flex;align-items:center;justify-content:center;padding-left:10px}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.homerow{display:flex;gap:16px;margin-top:8px}
+.nextworld{background:var(--card);border-radius:20px;padding:6px 14px;display:flex;align-items:center;gap:10px;font-size:24px;font-weight:800}
+.bar{width:120px;height:16px;background:#0001;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#fbbf24,#f472b6);border-radius:99px}
+#parentBtn{position:relative;font-size:26px;min-width:52px;min-height:52px;opacity:.75}
+#parentBtn svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+
+/* ---------- play ---------- */
+.path{flex:1;display:flex;align-items:center;gap:4px;position:relative;height:40px}
+.dot{flex:1;height:12px;border-radius:99px;background:#fff9}
+.dot.ok{background:#fbbf24}.dot.meh{background:#c4b5fd}.dot.cur{background:#fff;box-shadow:0 0 0 3px var(--accent)}
+.gift{font-size:30px}
+#stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;position:relative}
+.mrow{display:flex;align-items:flex-end;justify-content:center;gap:10px;width:100%;position:relative}
+#mascot{font-size:min(17vw,13vh,110px);line-height:1;position:relative;transition:transform .3s;filter:drop-shadow(0 6px 5px #0002)}
+#bubble{position:absolute;left:100%;top:-10px;background:#fff;border-radius:18px;padding:2px 10px;font-size:min(9vw,40px);box-shadow:0 4px 0 #0002;opacity:0;transition:opacity .2s;white-space:nowrap}
+#bubble.on{opacity:1}
+#problem{display:flex;align-items:center;justify-content:center;flex-wrap:nowrap;gap:min(1.6vw,10px);margin:8px 0 4px;background:var(--card);
+  border-radius:28px;padding:8px min(3vw,22px);box-shadow:0 8px 0 #0002}
+.tok{font-size:min(13vw,9vh,84px);font-weight:800;line-height:1.1;min-width:.6em;text-align:center}
+.tok.op{color:var(--accent2)}
+.tok.num{color:var(--ink)}
+.tok.hl{background:#fde68a;border-radius:14px}
+.ans{min-width:1.2em;padding:0 .12em;border:5px dashed var(--accent);border-radius:18px;color:var(--accent);background:#fff;transition:background .2s}
+.ans.good{border-style:solid;border-color:var(--good);color:#fff;background:var(--good)}
+.ans.bad{border-style:solid;border-color:var(--bad);color:#fff;background:var(--bad);animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+#pills{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;min-height:0}
+.pill{background:#fff;border-radius:999px;padding:0 14px;font-size:min(7vw,30px);font-weight:800;box-shadow:0 3px 0 #0002;animation:pop .35s}
+.pill .q{color:var(--accent)}
+#scene{width:100%;flex:1;min-height:60px;max-height:34vh;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:4px;padding:4px}
+.it{position:relative;display:flex;align-items:center;justify-content:center;border-radius:14px;transition:all .35s;animation:pop .35s both}
+.it.add{background:#bbf7d0;box-shadow:0 0 0 3px #22c55e inset}
+.it.q{background:#fff;box-shadow:0 0 0 3px var(--accent) inset;border-radius:14px}
+.it.q::before{content:'?';position:absolute;font-weight:800;color:var(--accent);font-size:.6em;top:-2px;right:3px}
+.it.out{opacity:.35;transform:scale(.8) rotate(-10deg);filter:grayscale(1)}
+.it.out::after{content:'✕';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--bad);font-weight:800;font-size:1.1em;opacity:1}
+.it .n{position:absolute;bottom:-6px;right:-4px;background:var(--accent2);color:#fff;border-radius:99px;font-size:.38em;min-width:1.4em;text-align:center;font-weight:800}
+.it.count{animation:bounce .4s}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px) scale(1.15)}}
+.tools{display:flex;gap:10px;justify-content:center;margin:4px 0}
+.tools .btn{min-width:58px;min-height:54px;font-size:28px}
+#pad{display:grid;gap:min(2vw,10px);padding:6px 0 2px;justify-content:center}
+.key{font-size:min(9vw,6vh,46px);font-weight:800;border-radius:20px;background:#fff;box-shadow:0 6px 0 #c084fc;aspect-ratio:1;min-width:0;display:flex;align-items:center;justify-content:center;transition:transform .08s}
+.key:active{transform:translateY(4px);box-shadow:0 2px 0 #c084fc}
+.key.glow{animation:glow 0.8s ease-in-out infinite;background:#fef08a}
+@keyframes glow{0%,100%{box-shadow:0 6px 0 #f59e0b,0 0 0 0 #fbbf24}50%{box-shadow:0 6px 0 #f59e0b,0 0 0 10px #fbbf2466}}
+.hand{position:absolute;font-size:50px;pointer-events:none;z-index:50;animation:tapme 1s ease-in-out infinite}
+@keyframes tapme{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+
+/* ---------- gags ---------- */
+#gag{position:absolute;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+.g{position:absolute;font-size:min(22vw,120px);line-height:1}
+.walk{bottom:30%;left:-30%;animation:walk 2.2s linear forwards}
+@keyframes walk{0%{left:-30%}100%{left:110%}}
+.walk>span{display:inline-block;animation:waddle .25s ease-in-out infinite alternate}
+@keyframes waddle{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+.drop{left:50%;top:-30%;transform:translateX(-50%);animation:drop 1.4s cubic-bezier(.5,0,.8,.6) forwards}
+@keyframes drop{0%{top:-30%}55%{top:18%}70%{top:16%}100%{top:20%;opacity:0}}
+.burst{left:50%;top:22%;animation:burst 1.4s ease-out forwards}
+@keyframes burst{0%{transform:translate(-50%,0) scale(.2);opacity:0}30%{opacity:1}100%{transform:translate(20%,-40%) scale(2.2);opacity:0}}
+.m-squish{animation:squish 1.6s ease-in-out}
+@keyframes squish{0%,40%{transform:scale(1)}50%{transform:scale(1.4,.35) translateY(40%)}80%{transform:scale(1.4,.35) translateY(40%)}100%{transform:scale(1)}}
+.m-sneeze{animation:sneeze 1.3s}
+@keyframes sneeze{0%{transform:rotate(0)}30%{transform:rotate(-15deg) scale(1.1)}40%{transform:rotate(20deg) translateX(30px) scale(.9)}60%,100%{transform:rotate(0)}}
+.m-spin{animation:spin 1.6s ease-in-out}
+@keyframes spin{0%{transform:rotate(0)}70%{transform:rotate(1080deg)}80%{transform:rotate(1060deg)}90%{transform:rotate(1090deg)}100%{transform:rotate(1080deg)}}
+.m-slip{animation:slip 1.6s}
+@keyframes slip{0%{transform:rotate(0)}20%{transform:translateX(30px) rotate(-30deg)}40%,75%{transform:translate(10px,30%) rotate(-95deg)}100%{transform:rotate(0)}}
+.m-jump{animation:jump .7s}
+@keyframes jump{0%,100%{transform:translateY(0)}40%{transform:translateY(-40px) scale(1.1) rotate(-8deg)}}
+.m-shiver{animation:shiver 1.4s}
+@keyframes shiver{0%,100%{transform:translateX(0)}10%,30%,50%,70%,90%{transform:translateX(-6px)}20%,40%,60%,80%{transform:translateX(6px)}}
+.fly{position:absolute;z-index:60;font-size:40px;pointer-events:none;transition:all .8s cubic-bezier(.5,-0.3,.6,1)}
+.conf{position:absolute;top:-20px;z-index:55;pointer-events:none;font-size:26px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+/* ---------- worlds / album ---------- */
+.grid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;padding:6px 2px 20px;align-content:start}
+.wcard{border-radius:26px;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:170px;box-shadow:0 7px 0 #0002;position:relative}
+.wcard .e{font-size:76px;line-height:1}
+.wcard .lock{position:absolute;inset:0;border-radius:26px;background:#3b2a5acc;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:30px;font-weight:800}
+.wcard.sel{outline:6px solid #fff;outline-offset:-6px}
+.wcard .stk{font-size:22px;font-weight:800}
+.album{flex:1;overflow:auto;padding-bottom:20px}
+.arow{background:var(--card);border-radius:24px;padding:10px;margin:10px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.arow .w{font-size:44px;margin-right:6px}
+.slot{width:58px;height:58px;border-radius:16px;background:#0000000d;display:flex;align-items:center;justify-content:center;font-size:40px}
+.slot.has{background:#fff;box-shadow:0 4px 0 #0002;animation:pop .4s both}
+.slot.no{font-size:26px;color:#0003;font-weight:800}
+
+/* ---------- end of round ---------- */
+#end{align-items:center;justify-content:center;gap:12px;text-align:center}
+.trophy{font-size:min(30vw,140px);animation:bob 2s infinite}
+.endstars{font-size:min(7vw,40px);max-width:600px;display:flex;flex-wrap:wrap;justify-content:center;gap:2px}
+.giftbox{font-size:min(32vw,150px);animation:wiggle 0.8s ease-in-out infinite;background:none}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg) scale(1.05)}75%{transform:rotate(10deg) scale(1.05)}}
+.reveal{font-size:min(36vw,170px);animation:pop .6s both;filter:drop-shadow(0 0 30px #fff)}
+
+/* ---------- parent ---------- */
+#parent{background:#f8f5ff;overflow:auto;display:none}
+#parent.on{display:block}
+#parent h2{margin:4px 0 6px;font-size:28px}
+.card{background:#fff;border-radius:18px;padding:12px 16px;margin:10px 0;box-shadow:0 3px 10px #0001}
+.card h3{margin:0 0 6px;font-size:20px}
+.opt{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+.opt button{background:#f1ebff;border-radius:12px;padding:8px 14px;font-size:18px;font-weight:700}
+.opt button.on{background:var(--accent2);color:#fff}
+.small{font-size:15px;opacity:.75;line-height:1.3}
+input[type=range]{width:100%;accent-color:var(--accent2);height:30px}
+input[type=text]{font:inherit;font-size:20px;padding:6px 10px;border-radius:10px;border:2px solid #ddd;width:100%}
+table{width:100%;border-collapse:collapse;font-size:18px}
+td{padding:3px 6px;border-bottom:1px solid #eee}
+.danger{background:#fee2e2!important;color:#b91c1c}
+.parentBack{position:sticky;top:0;background:#f8f5ff;z-index:2;padding:6px 0;display:flex;gap:10px;align-items:center}
+
+.toast{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);z-index:70;font-size:min(20vw,110px);pointer-events:none;animation:toast 1.4s forwards}
+@keyframes toast{0%{transform:translate(-50%,-50%) scale(0)}25%{transform:translate(-50%,-50%) scale(1.25)}70%{opacity:1}100%{transform:translate(-50%,-90%) scale(1);opacity:0}}
+</style>
+</head>
+<body>
+<div id="deco"></div>
+<div id="app">
+
+  <!-- HOME -->
+  <section id="home" class="screen on">
+    <div class="topbar">
+      <button class="btn" id="parentBtn" aria-label="Pro rodiče – podržte">⚙️<svg viewBox="0 0 36 36"><circle id="holdRing" cx="18" cy="18" r="16" fill="none" stroke="#8b5cf6" stroke-width="4" stroke-dasharray="100.5" stroke-dashoffset="100.5"/></svg></button>
+      <div class="sp"></div>
+      <div class="starpill"><b>⭐</b><span id="homeStars">0</span></div>
+    </div>
+    <div class="center">
+      <div class="title" id="homeTitle">Kouzelné počítání</div>
+      <div class="bigmascot" id="homeMascot">🦄</div>
+      <button class="playbtn" id="playBtn" aria-label="Hrát">▶</button>
+      <div class="nextworld" id="nextWorld"></div>
+      <div class="homerow">
+        <button class="btn" id="worldsBtn" aria-label="Světy">🗺️</button>
+        <button class="btn" id="albumBtn" aria-label="Nálepky">📒</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLAY -->
+  <section id="play" class="screen">
+    <div class="topbar">
+      <button class="btn" id="quitBtn" style="min-width:54px;min-height:54px;font-size:28px">🏠</button>
+      <div class="path" id="path"></div>
+      <span class="gift">🎁</span>
+      <div class="starpill"><b>⭐</b><span id="playStars">0</span></div>
+    </div>
+    <div id="stage">
+      <div class="mrow"><div id="mascot">🦄<div id="bubble"></div></div></div>
+      <div id="problem"></div>
+      <div id="pills"></div>
+      <div id="scene"></div>
+      <div id="gag"></div>
+    </div>
+    <div class="tools">
+      <button class="btn" id="sayBtn" aria-label="Přečíst">🔊</button>
+      <button class="btn" id="hintBtn" aria-label="Nápověda">💡</button>
+    </div>
+    <div id="pad"></div>
+  </section>
+
+  <!-- WORLDS -->
+  <section id="worlds" class="screen">
+    <div class="topbar"><button class="btn" data-home>🏠</button><div class="sp"></div><div class="starpill"><b>⭐</b><span class="starsNow">0</span></div></div>
+    <div class="grid" id="worldGrid"></div>
+  </section>
+
+  <!-- ALBUM -->
+  <section id="albumS" class="screen">
+    <div class="topbar"><button class="btn" data-home>🏠</button><div class="sp"></div><div class="starpill">📒 <span id="albumCount">0</span></div></div>
+    <div class="album" id="albumList"></div>
+  </section>
+
+  <!-- END OF ROUND -->
+  <section id="end" class="screen">
+    <div class="trophy" id="endTrophy">🏆</div>
+    <div class="endstars" id="endStars"></div>
+    <div id="endGift"></div>
+    <div class="homerow" id="endBtns" style="visibility:hidden">
+      <button class="btn" data-home style="min-width:84px;min-height:84px;font-size:44px">🏠</button>
+      <button class="btn" id="againBtn" style="min-width:84px;min-height:84px;font-size:44px;background:var(--accent);color:#fff">🔄</button>
+    </div>
+  </section>
+
+  <!-- PARENT -->
+  <section id="parent" class="screen">
+    <div class="parentBack"><button class="btn" data-home style="min-width:52px;min-height:52px;font-size:24px">🏠</button><h2>Nastavení pro rodiče</h2></div>
+
+    <div class="card">
+      <h3>Počítáme do: <span id="maxLbl">5</span></h3>
+      <input type="range" id="maxRange" min="3" max="20" step="1" value="5">
+      <div class="small">Žádný výsledek ani mezivýsledek nepřekročí toto číslo a nikdy nevyjde záporně.</div>
+    </div>
+
+    <div class="card">
+      <h3>Kolik čísel v příkladu</h3>
+      <div class="opt" data-set="count">
+        <button data-v="2">2 čísla (3 + 1)</button><button data-v="3">3 čísla (2 + 1 + 1)</button><button data-v="mix">mix</button>
+      </div>
+      <h3>Operace</h3>
+      <div class="opt" data-set="ops">
+        <button data-v="plus">jen +</button><button data-v="minus">jen −</button><button data-v="both">+ i −</button>
+      </div>
+      <h3>Typ příkladu</h3>
+      <div class="opt" data-set="type">
+        <button data-v="result">dopočítat výsledek (2 + 1 = ?)</button><button data-v="missing">chybějící číslo (3 + ? = 4)</button><button data-v="mix">mix</button>
+      </div>
+      <h3>Příkladů v jednom kole</h3>
+      <div class="opt" data-set="perRound">
+        <button data-v="5">5</button><button data-v="8">8</button><button data-v="10">10</button><button data-v="15">15</button>
+      </div>
+      <h3>Nula v příkladech</h3>
+      <div class="opt" data-set="zeros">
+        <button data-v="rare">občas</button><button data-v="normal">běžně</button><button data-v="none">vůbec</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Pomůcky a zvuk</h3>
+      <div class="opt" data-set="pictures">
+        <button data-v="always">obrázky vždy vidět</button><button data-v="hint">obrázky až po 💡</button>
+      </div>
+      <div class="opt" data-set="readAloud">
+        <button data-v="1">🔊 číst příklady nahlas</button><button data-v="0">nečíst</button>
+      </div>
+      <div class="opt" data-set="sound">
+        <button data-v="1">🎵 zvukové efekty</button><button data-v="0">bez efektů</button>
+      </div>
+      <h3>Oslovení dítěte (5. pád, nepovinné)</h3>
+      <input type="text" id="nameInp" placeholder="např. Nino" maxlength="20">
+      <div class="small" style="margin-top:6px">Hlas pak říká třeba „Výborně, Nino!“. Pokud se hlas neozývá, zkontrolujte v telefonu/tabletu, že je nainstalovaný český hlas pro převod textu na řeč (Nastavení → Usnadnění → Převod textu na řeč).</div>
+    </div>
+
+    <div class="card">
+      <h3>Statistika</h3>
+      <div id="statsBox" class="small"></div>
+    </div>
+
+    <div class="card">
+      <h3>Rychlé předvolby</h3>
+      <div class="opt">
+        <button id="presetA">Trénink 3 čísel do 5</button>
+        <button id="presetB">Vše do 5 (mix)</button>
+        <button id="presetC">Vše do 10</button>
+      </div>
+      <h3>Reset</h3>
+      <div class="opt"><button class="danger" id="resetBtn">Smazat hvězdy, nálepky a statistiku</button></div>
+    </div>
+    <div style="height:30px"></div>
+  </section>
+</div>
+
+<script>
+'use strict';
+/* =============================================================
+   DATA
+   ============================================================= */
+const WORLDS = [
+  {id:'les',  name:'Kouzelný les',        mascot:'🦄', need:0,   bg:['#d4fbe6','#a6e3ff'], accent:'#ff6fb5', accent2:'#8b5cf6',
+   items:['🍓','🍄','🦋','🌸','🍎'], stickers:['🦄','🌈','🦋','🌸','🍄','🦔','🐿️','🌻'], floats:['🌸','🦋','✨','🍃'], ground:['#7ddc8f','#52c27a']},
+  {id:'more', name:'Podmořské království',mascot:'🧜‍♀️', need:25,  bg:['#bdf4ff','#4f9cf0'], accent:'#ff7aa8', accent2:'#0ea5e9',
+   items:['🐠','🐚','🐙','🦀','🐟'], stickers:['🐬','🐳','🐙','🦀','🐚','🐠','🐡','🦭'], floats:['🫧','🐟','✨','🫧'], ground:['#f8e3a3','#eccb7a']},
+  {id:'pop',  name:'Popová hvězda',       mascot:'👩‍🎤', need:60,  bg:['#ffd1f0','#a78bfa'], accent:'#ec4899', accent2:'#7c3aed',
+   items:['🎤','⭐','💖','🎵','🎀'], stickers:['🎤','🎸','🎧','💃','🎀','👑','💎','🎹'], floats:['🎵','✨','💖','🎶'], ground:['#4c1d95','#2e1065']},
+  {id:'vesmir',name:'Hvězdný vesmír',     mascot:'👩‍🚀', need:110, bg:['#4338ca','#1e1b4b'], accent:'#f472b6', accent2:'#6366f1',
+   items:['⭐','🪐','🌙','🚀','☄️'], stickers:['🚀','🪐','🌙','☄️','👽','🛸','🌟','🌍'], floats:['⭐','✨','🌟','💫'], ground:['#a5b4fc','#818cf8']},
+  {id:'cukr', name:'Sladké městečko',     mascot:'🧚‍♀️', need:170, bg:['#fff1d6','#ffb3d1'], accent:'#f43f5e', accent2:'#d946ef',
+   items:['🧁','🍭','🍩','🍬','🍪'], stickers:['🍰','🍦','🍭','🍩','🍪','🧁','🍫','🍒'], floats:['🍬','🍭','✨','🧁'], ground:['#fbcfe8','#f9a8d4']},
+];
+const NUMW = ['nula','jedna','dva','tři','čtyři','pět','šest','sedm','osm','devět','deset','jedenáct','dvanáct','třináct','čtrnáct','patnáct','šestnáct','sedmnáct','osmnáct','devatenáct','dvacet'];
+const PRAISE = ['Výborně!','Super!','Paráda!','Bezva!','Jsi šikulka!','Hurá, správně!','Skvělé!','To je ono!'];
+const PRAISE_E = ['🤩','🥳','😍','🌟','💖','👏'];
+const GAGS = [
+  {m:'m-squish', g:'drop',  e:'🎂', s:'splat', say:'Jejda! Na hlavu spadl dort!'},
+  {m:'m-sneeze', g:'burst', e:'💨', s:'sneeze',say:'Hepčí! To nebylo ono.'},
+  {m:'',         g:'walk',  e:'🦆', s:'quack', say:'Kvák kvák! Kachna říká: zkus to znova!'},
+  {m:'m-spin',   g:'burst', e:'💫', s:'boing', say:'Točí se mi hlava! Ještě jednou?'},
+  {m:'m-slip',   g:'drop',  e:'🍌', s:'boing', say:'Ups, banánová slupka!'},
+  {m:'m-shiver', g:'frog',  e:'🐸', s:'boing', say:'Čáry máry, jsem žabka! Kvak!'},
+  {m:'',         g:'walk',  e:'🐔', s:'cluck', say:'Kokodák! Slepička taky neví. Zkus to znova!'},
+  {m:'m-shiver', g:'burst', e:'💨', s:'toot',  say:'Prrr! Pardon, to byl jen vítr.'},
+  {m:'m-squish', g:'drop',  e:'🍉', s:'splat', say:'Bum! Meloun! To nebylo ono.'},
+  {m:'',         g:'walk',  e:'🐢', s:'boing', say:'Pomalu jako želva. Zkusíme to znova?'},
+];
+
+/* =============================================================
+   STATE
+   ============================================================= */
+const KEY = 'kouzelnePocitani_v1';
+const DEFAULT = {
+  stars:0, answered:0, correct:0, world:0, stickers:{}, seenIntro:false, review:[], stats:{}, cats:{},
+  settings:{max:5,count:'3',ops:'both',type:'result',perRound:'10',zeros:'rare',pictures:'hint',readAloud:'1',sound:'1',name:''}
+};
+let S;
+function load(){
+  try{ S = JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ S = {}; }
+  S = Object.assign(JSON.parse(JSON.stringify(DEFAULT)), S);
+  S.settings = Object.assign({}, DEFAULT.settings, S.settings||{});
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+load();
+
+/* =============================================================
+   HELPERS
+   ============================================================= */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const rnd = (a,b) => a + Math.floor(Math.random()*(b-a+1));
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const unlockedWorlds = () => WORLDS.filter(w => S.stars >= w.need).length;
+
+/* =============================================================
+   AUDIO (WebAudio synth – no files needed)
+   ============================================================= */
+let AC = null;
+function ac(){ if(!AC){ try{ AC = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(AC && AC.state==='suspended') AC.resume(); return AC; }
+function tone(f, t0, dur, type='sine', vol=.18, f2=null){
+  const a = ac(); if(!a || S.settings.sound!=='1') return;
+  const o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, a.currentTime+t0);
+  if(f2) o.frequency.exponentialRampToValueAtTime(f2, a.currentTime+t0+dur);
+  g.gain.setValueAtTime(0.0001, a.currentTime+t0);
+  g.gain.exponentialRampToValueAtTime(vol, a.currentTime+t0+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime+t0+dur);
+  o.connect(g); g.connect(a.destination); o.start(a.currentTime+t0); o.stop(a.currentTime+t0+dur+0.05);
+}
+const SFX = {
+  tap(){ tone(660,0,.07,'sine',.12); },
+  good(){ [523,659,784,1046].forEach((f,i)=>tone(f,i*.09,.18,'triangle',.2)); },
+  star(){ tone(1200,0,.1,'sine',.12); tone(1600,.08,.15,'sine',.12); },
+  boing(){ tone(420,0,.45,'triangle',.25,90); tone(300,.1,.4,'sine',.15,70); },
+  splat(){ tone(200,0,.25,'sawtooth',.18,40); tone(120,.05,.3,'square',.08,30); },
+  sneeze(){ tone(700,0,.15,'sawtooth',.06,900); tone(900,.25,.3,'sawtooth',.12,200); },
+  quack(){ for(let i=0;i<2;i++){ tone(520,i*.25,.16,'sawtooth',.14,300); } },
+  cluck(){ for(let i=0;i<3;i++){ tone(800,i*.15,.08,'square',.08,500); } },
+  toot(){ tone(95,0,.6,'sawtooth',.2,70); tone(100,.05,.5,'square',.06,80); },
+  fanfare(){ [523,523,659,784,659,784,1046].forEach((f,i)=>tone(f,i*.13,.22,'triangle',.2)); },
+  pop(){ tone(300,0,.12,'sine',.2,900); },
+};
+
+/* =============================================================
+   SPEECH (Czech TTS)
+   ============================================================= */
+let csVoice = null;
+function pickVoice(){
+  if(!('speechSynthesis' in window)) return;
+  const vs = speechSynthesis.getVoices();
+  csVoice = vs.find(v=>/^cs/i.test(v.lang) && /female|žen|Zuzana|Iveta/i.test(v.name)) || vs.find(v=>/^cs/i.test(v.lang)) || null;
+}
+if('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function say(text, {force=false, rate=0.95}={}){
+  return new Promise(res=>{
+    if(!('speechSynthesis' in window) || (S.settings.readAloud!=='1' && !force)){ return setTimeout(res, Math.min(1400, 300+text.length*25)); }
+    try{
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'cs-CZ'; if(csVoice) u.voice = csVoice; u.rate = rate; u.pitch = 1.15;
+      let done = false; const fin = ()=>{ if(!done){ done = true; res(); } };
+      u.onend = fin; u.onerror = fin;
+      setTimeout(fin, 1500 + text.length*95);
+      speechSynthesis.speak(u);
+    }catch(e){ res(); }
+  });
+}
+function hush(){ try{ speechSynthesis.cancel(); }catch(e){} }
+
+/* =============================================================
+   THEME
+   ============================================================= */
+function applyTheme(){
+  const w = WORLDS[S.world];
+  const r = document.documentElement.style;
+  r.setProperty('--bg1', w.bg[0]); r.setProperty('--bg2', w.bg[1]);
+  r.setProperty('--accent', w.accent); r.setProperty('--accent2', w.accent2);
+  document.querySelector('meta[name=theme-color]').content = w.accent;
+  const deco = $('#deco');
+  let html = `<svg viewBox="0 0 400 200" preserveAspectRatio="none">
+    <path d="M0 120 Q60 70 120 110 T240 100 T400 90 V200 H0Z" fill="${w.ground[0]}" opacity=".7"/>
+    <path d="M0 150 Q80 110 170 145 T330 135 T400 140 V200 H0Z" fill="${w.ground[1]}"/></svg>`;
+  for(let i=0;i<9;i++){
+    html += `<div class="floaty" style="left:${rnd(2,92)}%;top:${rnd(3,55)}%;animation-delay:-${rnd(0,9)}s;font-size:${rnd(20,38)}px">${pick(w.floats)}</div>`;
+  }
+  deco.innerHTML = html;
+  $('#homeMascot').textContent = w.mascot;
+  $('#mascot').firstChild.textContent = w.mascot;
+  const dark = (S.world===3);
+  $('#homeTitle').style.color = '#fff';
+  document.body.style.color = dark ? '#3b2a5a' : '';
+}
+
+/* =============================================================
+   SCREENS
+   ============================================================= */
+function show(id){
+  $$('.screen').forEach(s=>s.classList.toggle('on', s.id===id));
+  if(id==='home') renderHome();
+}
+function renderHome(){
+  $('#homeStars').textContent = S.stars;
+  const nxt = WORLDS.find(w=>w.need > S.stars);
+  if(nxt){
+    const prevNeed = [...WORLDS].reverse().find(w=>w.need<=S.stars).need;
+    const pct = Math.round(100*(S.stars-prevNeed)/(nxt.need-prevNeed));
+    $('#nextWorld').innerHTML = `<span style="font-size:34px">🔒${nxt.mascot}</span><div class="bar"><i style="width:${pct}%"></i></div><span>${S.stars}/${nxt.need}⭐</span>`;
+    $('#nextWorld').style.display='flex';
+  } else { $('#nextWorld').innerHTML = '👑 '+WORLDS.map(w=>w.mascot).join(''); }
+}
+document.addEventListener('click', e=>{
+  const h = e.target.closest('[data-home]');
+  if(h){ SFX.tap(); hush(); stopRound(); show('home'); }
+});
+
+/* worlds */
+function renderWorlds(){
+  $$('.starsNow').forEach(x=>x.textContent=S.stars);
+  $('#worldGrid').innerHTML = WORLDS.map((w,i)=>{
+    const locked = S.stars < w.need;
+    const got = (S.stickers[w.id]||[]).length;
+    return `<button class="wcard ${i===S.world?'sel':''}" data-w="${i}" style="background:linear-gradient(160deg,${w.bg[0]},${w.bg[1]})">
+      <div class="e">${w.mascot}</div><div class="stk">📒 ${got}/${w.stickers.length}</div>
+      ${locked?`<div class="lock"><div style="font-size:50px">🔒</div>${w.need} ⭐</div>`:''}</button>`;
+  }).join('');
+}
+$('#worldGrid').addEventListener('click', e=>{
+  const c = e.target.closest('[data-w]'); if(!c) return;
+  const i = +c.dataset.w;
+  if(S.stars < WORLDS[i].need){ SFX.boing(); say(`Tenhle svět se odemkne za ${WORLDS[i].need} hvězdiček.`); return; }
+  SFX.pop(); S.world = i; save(); applyTheme(); renderWorlds();
+  say(WORLDS[i].name);
+});
+$('#worldsBtn').onclick = ()=>{ SFX.tap(); renderWorlds(); show('worlds'); };
+
+/* album */
+function renderAlbum(){
+  let tot = 0;
+  $('#albumList').innerHTML = WORLDS.map(w=>{
+    const has = S.stickers[w.id]||[]; tot += has.length;
+    const locked = S.stars < w.need;
+    return `<div class="arow"><span class="w">${locked?'🔒':w.mascot}</span>${w.stickers.map(s=>has.includes(s)?`<span class="slot has">${s}</span>`:`<span class="slot no">?</span>`).join('')}</div>`;
+  }).join('');
+  $('#albumCount').textContent = tot + '/' + WORLDS.length*8;
+}
+$('#albumBtn').onclick = ()=>{ SFX.tap(); renderAlbum(); show('albumS'); };
+
+/* parent gate: hold 1.5 s */
+(function(){
+  const b = $('#parentBtn'), ring = $('#holdRing'); let t=null, st=0, raf=null;
+  const reset = ()=>{ clearTimeout(t); cancelAnimationFrame(raf); ring.style.strokeDashoffset = 100.5; };
+  const anim = ()=>{ const p = Math.min(1,(Date.now()-st)/1500); ring.style.strokeDashoffset = 100.5*(1-p); if(p<1) raf = requestAnimationFrame(anim); };
+  const start = e=>{ e.preventDefault(); st = Date.now(); anim(); t = setTimeout(()=>{ reset(); openParent(); }, 1500); };
+  b.addEventListener('pointerdown', start); ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev, reset));
+  b.addEventListener('contextmenu', e=>e.preventDefault());
+})();
+
+/* =============================================================
+   PROBLEM GENERATOR
+   ============================================================= */
+function cfgCount(){ const c = S.settings.count; return c==='mix' ? (Math.random()<.5?2:3) : +c; }
+function cfgOp(){ const o = S.settings.ops; return o==='plus' ? '+' : o==='minus' ? '-' : (Math.random()<.5?'+':'-'); }
+function evalNums(nums, ops){ let v = nums[0]; ops.forEach((o,i)=>{ v = o==='+' ? v+nums[i+1] : v-nums[i+1]; }); return v; }
+function keyOf(p){ let s = ''+p.nums[0]; p.ops.forEach((o,i)=> s += o + p.nums[i+1]); return s + '|' + p.miss; }
+function parseKey(k){
+  const [expr, miss] = k.split('|'); const nums = expr.split(/[+-]/).map(Number); const ops = expr.match(/[+-]/g)||[];
+  return {nums, ops, miss: miss==='r' ? 'r' : +miss};
+}
+function validFor(p){
+  const max = S.settings.max; let v = p.nums[0]; if(v>max) return false;
+  for(let i=0;i<p.ops.length;i++){ v = p.ops[i]==='+' ? v+p.nums[i+1] : v-p.nums[i+1]; if(v<0||v>max) return false; }
+  return true;
+}
+let recent = [];
+function genProblem(){
+  const st = S.settings, max = st.max;
+  // revisit mistakes
+  if(S.review.length && Math.random() < .3){
+    const k = pick(S.review); const p = parseKey(k);
+    if(validFor(p) && !recent.includes(k)){ finalize(p); return p; }
+  }
+  let fallback = null;
+  for(let tries=0; tries<400; tries++){
+    const n = cfgCount(); const ops = []; for(let i=0;i<n-1;i++) ops.push(cfgOp());
+    // pick a number in [lo,hi]; avoid zero unless allowed
+    const pickN = (lo, hi) => {
+      const zeroOK = st.zeros==='normal' || (st.zeros==='rare' && Math.random()<.12);
+      if(!zeroOK && hi>=1) lo = Math.max(lo,1);
+      return rnd(lo, hi);
+    };
+    const nums = [pickN(0,max)]; let v = nums[0];
+    for(const o of ops){ const b = o==='+' ? pickN(0,max-v) : pickN(0,v); nums.push(b); v = o==='+' ? v+b : v-b; }
+    if(st.zeros==='none' && nums.includes(0)) continue;
+    if(nums.filter(x=>x===0).length>1 && st.zeros!=='normal') continue;
+    if(nums.every(x=>x===0)) continue;
+    let miss = 'r';
+    const t = st.type==='mix' ? (Math.random()<.5?'result':'missing') : st.type;
+    if(t==='missing'){ miss = rnd(1, n-1); if(Math.random()<.2) miss = 0; }
+    const p = {nums, ops, miss};
+    fallback = fallback || p;
+    if(recent.includes(keyOf(p)) && tries<350) continue;
+    finalize(p); return p;
+  }
+  const p = fallback || {nums:[1,1], ops:['+'], miss:'r'}; finalize(p); return p;
+}
+function finalize(p){
+  p.result = evalNums(p.nums, p.ops);
+  p.answer = p.miss==='r' ? p.result : p.nums[p.miss];
+  p.key = keyOf(p);
+  recent.push(p.key); if(recent.length>6) recent.shift();
+}
+
+/* =============================================================
+   ROUND
+   ============================================================= */
+let R = null; // current round
+let ansId = 0;
+let busy = false, hintToken = 0;
+function startRound(){
+  ac();
+  R = {i:0, n:+S.settings.perRound, res:[], combo:0, startStars:S.stars, startUnlocked:unlockedWorlds()};
+  show('play'); buildPad(); nextProblem(true);
+}
+function stopRound(){ hintToken++; ansId++; busy = false; $$('.hand').forEach(h=>h.remove()); }
+$('#playBtn').onclick = ()=>{ SFX.pop(); startRound(); };
+$('#againBtn').onclick = ()=>{ SFX.pop(); startRound(); };
+$('#quitBtn').onclick = ()=>{ SFX.tap(); hush(); stopRound(); show('home'); };
+
+function renderPath(){
+  $('#path').innerHTML = Array.from({length:R.n},(_,i)=>{
+    const r = R.res[i]; return `<span class="dot ${r===true?'ok':r===false?'meh':''} ${i===R.i?'cur':''}"></span>`;
+  }).join('');
+  $('#playStars').textContent = S.stars;
+}
+function buildPad(){
+  const max = S.settings.max, pad = $('#pad');
+  const n = max+1; const cols = n<=6 ? n : n<=8 ? 4 : n<=12 ? 6 : 7;
+  const W = Math.min(window.innerWidth-24, 900);
+  const rows = Math.ceil(n/cols);
+  const hAvail = window.innerHeight*0.34;
+  const size = Math.max(40, Math.min(110, (W - (cols-1)*10)/cols, (hAvail-(rows-1)*10)/rows));
+  pad.style.gridTemplateColumns = `repeat(${cols}, ${size}px)`;
+  pad.innerHTML = Array.from({length:n},(_,i)=>`<button class="key" data-k="${i}" style="font-size:${size*0.5}px">${i}</button>`).join('');
+}
+window.addEventListener('resize', ()=>{ if($('#play').classList.contains('on')){ buildPad(); renderScene(false); } });
+$('#pad').addEventListener('click', e=>{ const k = e.target.closest('[data-k]'); if(k) answer(+k.dataset.k, k); });
+
+function nextProblem(first){
+  hintToken++;
+  if(!$('#play').classList.contains('on')) return;
+  if(R.i >= R.n){ return endRound(); }
+  R.p = genProblem(); R.tries = 0; R.item = pick(WORLDS[S.world].items); R.hinted = false;
+  renderPath(); renderProblem(); $('#pills').innerHTML=''; $('#gag').innerHTML='';
+  $$('.key').forEach(k=>k.classList.remove('glow'));
+  renderScene(S.settings.pictures==='always');
+  busy = false;
+  if(first && !S.seenIntro){ intro(); }
+  else readProblem();
+}
+async function intro(){
+  S.seenIntro = true; save(); busy = true;
+  const tk = hintToken;
+  await say('Ahoj! Spočítej příklad a ťukni na správné číslo dole.', {force:true});
+  if(tk!==hintToken) return;
+  const key = $(`.key[data-k="${R.p.answer}"]`);
+  if(key){ const r = key.getBoundingClientRect(); const h = document.createElement('div'); h.className='hand'; h.textContent='👆';
+    h.style.left = (r.left + r.width/2 - 25)+'px'; h.style.top = (r.bottom - 10)+'px'; document.body.appendChild(h); setTimeout(()=>h.remove(), 3500); }
+  busy = false; readProblem();
+}
+function problemText(p){
+  const w = (i)=> i===p.miss ? 'kolik' : NUMW[p.nums[i]];
+  let s = w(0); p.ops.forEach((o,i)=> s += (o==='+'?' plus ':' mínus ') + w(i+1));
+  s += p.miss==='r' ? ' je kolik?' : ' je ' + NUMW[p.result] + '?';
+  return s;
+}
+function readProblem(){ say(problemText(R.p)); }
+$('#sayBtn').onclick = ()=>{ SFX.tap(); say(problemText(R.p), {force:true}); };
+
+function renderProblem(filled=null, cls=''){
+  const p = R.p; let h = '';
+  const box = v => `<span class="tok ans ${cls}" id="ansBox">${v===null?'?':v}</span>`;
+  p.nums.forEach((n,i)=>{
+    if(i>0) h += `<span class="tok op">${p.ops[i-1]==='+'?'+':'−'}</span>`;
+    h += i===p.miss ? box(filled) : `<span class="tok num" data-i="${i}">${n}</span>`;
+  });
+  h += `<span class="tok op">=</span>`;
+  h += p.miss==='r' ? box(filled) : `<span class="tok num">${p.result}</span>`;
+  $('#problem').innerHTML = h;
+}
+
+/* ---------- picture scene (the "dopočítadlo") ---------- */
+// builds the list of items step by step
+function sceneSteps(p){
+  const steps = []; let items = [];
+  const mk = (cls)=>({cls});
+  // first operand
+  const firstQ = p.miss===0;
+  items = Array.from({length:p.nums[0]}, ()=>mk(firstQ?'q':''));
+  steps.push({items: items.map(x=>({...x})), say: firstQ ? 'Kolik jich bylo na začátku?' : 'Máme ' + NUMW[p.nums[0]] + '.', val: firstQ?null:p.nums[0]});
+  let v = p.nums[0];
+  p.ops.forEach((o,i)=>{
+    const k = p.nums[i+1]; const isQ = p.miss===i+1;
+    if(o==='+'){
+      for(let j=0;j<k;j++) items.push(mk(isQ?'q':'add'));
+      v += k;
+    } else {
+      let left = k;
+      for(let j=items.length-1; j>=0 && left>0; j--){ if(!items[j].cls.includes('out')){ items[j].cls = (isQ?'q ':'') + 'out'; left--; } }
+      v -= k;
+    }
+    const sayTxt = isQ ? (o==='+' ? 'Plus kolik?' : 'Mínus kolik?') :
+      (o==='+' ? 'Přidáme ' + NUMW[k] + '.' : 'Odebereme ' + NUMW[k] + '.');
+    steps.push({items: items.map(x=>({...x})), say: sayTxt, op:o, k, isQ});
+  });
+  return steps;
+}
+function itemSize(count){
+  const sc = $('#scene'); const W = sc.clientWidth || 300; const H = sc.clientHeight || 120;
+  let s = Math.sqrt((W*H)/Math.max(count,1))*0.78;
+  return Math.max(22, Math.min(68, s));
+}
+function drawItems(items, animateFrom=0){
+  const sc = $('#scene'); const sz = itemSize(items.length);
+  sc.innerHTML = items.map((it,i)=>`<span class="it ${it.cls}" style="width:${sz}px;height:${sz}px;font-size:${sz*0.72}px;${i<animateFrom?'animation:none':''}">${R.item}</span>`).join('');
+}
+function renderScene(showFull){
+  if(!R || !R.p) return;
+  if(!showFull && !R.hinted){ $('#scene').innerHTML=''; return; }
+  const st = sceneSteps(R.p); drawItems(st[st.length-1].items, 999);
+}
+async function playHint(full){
+  const tk = ++hintToken; R.hinted = true; busy = true; R.inHint = true;
+  const p = R.p; const steps = sceneSteps(p);
+  $('#pills').innerHTML = '';
+  let prevLen = 0, v = p.nums[0];
+  const toks = $$('#problem .tok');
+  const hl = idx => { toks.forEach(t=>t.classList.remove('hl')); if(idx!=null && toks[idx]) toks[idx].classList.add('hl'); };
+  for(let s=0; s<steps.length; s++){
+    if(tk!==hintToken) return;
+    drawItems(steps[s].items, prevLen); prevLen = steps[s].items.length;
+    hl(s*2); if(s>0) toks[s*2-1].classList.add('hl');
+    SFX.pop();
+    await say(steps[s].say, {force:true});
+    if(tk!==hintToken) return;
+    if(s>0 && p.miss==='r'){
+      const o = steps[s].op, k = steps[s].k; const nv = o==='+'? v+k : v-k;
+      const last = s===steps.length-1;
+      const pill = document.createElement('div'); pill.className='pill';
+      pill.innerHTML = `${v} ${o==='+'?'+':'−'} ${k} = ${last && !full ? '<span class="q">?</span>' : nv}`;
+      $('#pills').appendChild(pill);
+      if(!last || full) await say(`${NUMW[v]} ${o==='+'?'plus':'mínus'} ${NUMW[k]} je ${NUMW[nv]}.`, {force:true});
+      v = nv;
+    } else if(s>0){ v = steps[s].op==='+' ? v + p.nums[s] : v - p.nums[s]; }
+    await sleep(250);
+  }
+  hl(null);
+  if(tk!==hintToken) return;
+  if(full){
+    // count the relevant items aloud
+    const els = $$('#scene .it');
+    let targets;
+    if(p.miss==='r') targets = els.filter(e=>!e.classList.contains('out'));
+    else targets = els.filter(e=>e.classList.contains('q'));
+    for(let i=0;i<targets.length;i++){
+      if(tk!==hintToken) return;
+      const e = targets[i]; e.classList.remove('count'); void e.offsetWidth; e.classList.add('count');
+      e.insertAdjacentHTML('beforeend', `<span class="n">${i+1}</span>`);
+      tone(500+i*40,0,.1,'sine',.12);
+      await say(NUMW[i+1], {force:true, rate:1.05});
+    }
+    $(`.key[data-k="${p.answer}"]`)?.classList.add('glow');
+    await say(p.miss==='r' ? 'Ťukni na ' + NUMW[p.answer] + '.' : 'Chybí ' + NUMW[p.answer] + '. Ťukni na ' + NUMW[p.answer] + '.', {force:true});
+  } else {
+    await say(p.miss==='r' ? 'Kolik jich zůstalo? Spočítej je.' : 'Spočítej obrázky s otazníkem.', {force:true});
+  }
+  if(tk===hintToken){ busy = false; R.inHint = false; }
+}
+$('#hintBtn').onclick = ()=>{ if(!R||!R.p) return; SFX.tap(); playHint(false); };
+
+/* ---------- answering ---------- */
+async function answer(v, keyEl){
+  if(!R || !R.p) return;
+  if(busy && !R.inHint) return; // ignore taps during animations (but allow answering during a hint)
+  R.inHint = false; hintToken++; hush(); busy = true; const myId = ++ansId;
+  SFX.tap();
+  const p = R.p;
+  const st = S.stats[p.key] || (S.stats[p.key] = {a:0,w:0});
+  const cat = (p.nums.length===3?'3':'2') + (p.miss==='r'?'r':'m');
+  const ct = S.cats[cat] || (S.cats[cat] = {a:0,w:0});
+  if(v === p.answer){
+    renderProblem(v, 'good');
+    const firstTry = R.tries===0;
+    st.a++; ct.a++; S.answered++;
+    if(firstTry){ S.correct++; S.stars++; R.combo++; } else { R.combo = 0; }
+    // review list handling
+    if(firstTry){ const idx = S.review.indexOf(p.key); if(idx>=0 && Math.random()<.6) S.review.splice(idx,1); }
+    R.res[R.i] = firstTry; save();
+    SFX.good(); confetti(firstTry?18:8);
+    mascotAnim('m-jump'); bubble(pick(PRAISE_E));
+    if(firstTry) flyStar(keyEl);
+    let txt = pick(PRAISE); if(S.settings.name && Math.random()<.4) txt = txt.replace('!', ', '+S.settings.name+'!');
+    if(R.combo>0 && R.combo%3===0){ txt = R.combo + ' správně za sebou! Jsi hvězda!'; toast('🔥'); }
+    await say(txt, {force:false});
+    await sleep(500);
+    if(myId!==ansId) return;
+    R.i++; nextProblem();
+  } else {
+    R.tries++; R.combo = 0;
+    st.w++; ct.w++;
+    if(R.tries===1){ st.a++; ct.a++; S.answered++; }
+    if(!S.review.includes(p.key)){ S.review.push(p.key); if(S.review.length>30) S.review.shift(); }
+    save();
+    renderProblem(v, 'bad');
+    await gag();
+    renderProblem(null);
+    if(myId!==ansId) return;
+    if(R.tries>=2){ await playHint(true); if(myId===ansId) busy = false; }
+    else { await say('Zkus to znovu.', {force:false}); if(myId===ansId) busy = false; }
+  }
+}
+let lastGag = -1;
+async function gag(){
+  let gi; do{ gi = rnd(0,GAGS.length-1); }while(gi===lastGag); lastGag = gi;
+  const g = GAGS[gi]; const box = $('#gag'); box.innerHTML='';
+  const m = $('#mascot'); const mascotChar = WORLDS[S.world].mascot;
+  const el = document.createElement('div'); el.className = 'g';
+  if(g.g==='walk'){ el.classList.add('walk'); el.innerHTML = `<span>${g.e}</span>`; }
+  else if(g.g==='drop'){ el.classList.add('drop'); el.textContent = g.e; }
+  else if(g.g==='burst'){ el.classList.add('burst'); el.textContent = g.e; }
+  else if(g.g==='frog'){ m.firstChild.textContent = '🐸'; }
+  if(g.g!=='frog') box.appendChild(el);
+  if(g.m) mascotAnim(g.m);
+  bubble(pick(['😵','🙈','😜','🤪','😂']));
+  (SFX[g.s]||SFX.boing)();
+  await say(g.say, {force:false});
+  await sleep(500);
+  m.firstChild.textContent = mascotChar; box.innerHTML='';
+}
+function mascotAnim(c){ const m = $('#mascot'); m.className=''; void m.offsetWidth; m.className = c; setTimeout(()=>{ if(m.className===c) m.className=''; }, 1800); }
+function bubble(t){ const b = $('#bubble'); b.textContent = t; b.classList.add('on'); clearTimeout(bubble._t); bubble._t = setTimeout(()=>b.classList.remove('on'), 1600); }
+function toast(t){ const d = document.createElement('div'); d.className='toast'; d.textContent=t; $('#app').appendChild(d); setTimeout(()=>d.remove(),1500); }
+function confetti(n){
+  const em = ['✨','⭐','💖','🎉','🌟', R ? R.item : '✨'];
+  for(let i=0;i<n;i++){
+    const c = document.createElement('div'); c.className='conf'; c.textContent = pick(em);
+    c.style.left = rnd(0,100)+'vw'; c.style.animationDuration = (1.4+Math.random()*1.4)+'s'; c.style.fontSize = rnd(18,36)+'px';
+    document.body.appendChild(c); setTimeout(()=>c.remove(), 3000);
+  }
+}
+function flyStar(fromEl){
+  const tgt = $('#playStars').getBoundingClientRect();
+  const src = (fromEl || $('#ansBox')).getBoundingClientRect();
+  const s = document.createElement('div'); s.className='fly'; s.textContent='⭐';
+  s.style.left = src.left+'px'; s.style.top = src.top+'px'; document.body.appendChild(s);
+  requestAnimationFrame(()=>{ s.style.left = tgt.left+'px'; s.style.top = tgt.top+'px'; s.style.transform='scale(.6)'; });
+  setTimeout(()=>{ s.remove(); SFX.star(); $('#playStars').textContent = S.stars; }, 850);
+}
+
+/* ---------- end of round ---------- */
+async function endRound(){
+  hintToken++; busy = true;
+  show('end'); renderPath();
+  const good = R.res.filter(x=>x===true).length;
+  $('#endTrophy').textContent = good===R.n ? '🏆' : good >= R.n/2 ? '🥇' : '🎖️';
+  $('#endStars').innerHTML = R.res.map(x=>`<span>${x?'⭐':'☆'}</span>`).join('');
+  $('#endBtns').style.visibility='hidden';
+  SFX.fanfare(); confetti(40);
+  const nm = S.settings.name ? ', ' + S.settings.name : '';
+  await say(good===R.n ? 'Úžasné' + nm + '! Všechno správně!' : 'Hotovo' + nm + '! Máš ' + good + (good===1?' hvězdičku.':good>=2&&good<=4?' hvězdičky.':' hvězdiček.'));
+  // sticker gift
+  const w = WORLDS[S.world]; const have = S.stickers[w.id] || (S.stickers[w.id]=[]);
+  const missing = w.stickers.filter(s=>!have.includes(s));
+  const gift = $('#endGift');
+  if(missing.length){
+    gift.innerHTML = `<button class="giftbox" id="giftBtn">🎁</button>`;
+    say('Ťukni na dárek!');
+    await new Promise(res=>{ $('#giftBtn').onclick = res; });
+    const s = pick(missing); have.push(s); save();
+    SFX.fanfare(); confetti(30);
+    gift.innerHTML = `<div class="reveal">${s}</div>`;
+    await say('Nová nálepka do sbírky!');
+  } else {
+    gift.innerHTML = `<div class="reveal">👑</div>`;
+    await say('Máš všechny nálepky z tohoto světa!');
+  }
+  // new world?
+  const un = unlockedWorlds();
+  if(un > R.startUnlocked){
+    const nw = WORLDS[un-1];
+    await sleep(600);
+    gift.innerHTML = `<div class="reveal">🔓${nw.mascot}</div>`; SFX.fanfare(); confetti(50);
+    await say('Hurá! Odemkla jsi nový svět: ' + nw.name + '!');
+    S.world = un-1; save(); applyTheme();
+  }
+  $('#endBtns').style.visibility='visible'; busy = false;
+}
+
+/* =============================================================
+   PARENT SETTINGS
+   ============================================================= */
+function openParent(){ SFX.tap(); renderParent(); show('parent'); }
+function renderParent(){
+  const st = S.settings;
+  $('#maxRange').value = st.max; $('#maxLbl').textContent = st.max;
+  $$('#parent .opt[data-set]').forEach(o=>{
+    const k = o.dataset.set; o.querySelectorAll('button').forEach(b=>b.classList.toggle('on', String(st[k])===b.dataset.v));
+  });
+  $('#nameInp').value = st.name||'';
+  const pct = S.answered ? Math.round(100*S.correct/S.answered) : 0;
+  const catName = {'2r':'2 čísla, výsledek','3r':'3 čísla, výsledek','2m':'2 čísla, chybějící číslo','3m':'3 čísla, chybějící číslo'};
+  let h = `<p>Vyřešeno příkladů: <b>${S.answered}</b>, napoprvé správně: <b>${S.correct}</b> (${pct} %). Hvězd celkem: <b>${S.stars}</b>.</p>`;
+  const cats = Object.entries(S.cats);
+  if(cats.length){
+    h += '<table>' + cats.map(([k,v])=>`<tr><td>${catName[k]||k}</td><td>${v.a} příkladů</td><td>${v.w} chyb</td></tr>`).join('') + '</table>';
+  }
+  const worst = Object.entries(S.stats).filter(([k,v])=>v.w>0).sort((a,b)=>b[1].w-a[1].w).slice(0,10);
+  if(worst.length){
+    h += '<p style="margin-bottom:2px"><b>Nejčastější chyby:</b></p><table>' + worst.map(([k,v])=>{
+      const p = parseKey(k); let s = '';
+      p.nums.forEach((n,i)=>{ if(i) s += ' ' + (p.ops[i-1]==='+'?'+':'−') + ' '; s += i===p.miss ? '□' : n; });
+      s += ' = ' + (p.miss==='r' ? '□' : evalNums(p.nums,p.ops));
+      return `<tr><td>${s}</td><td>${v.w}× chyba</td></tr>`;
+    }).join('') + '</table><p>Chybné příklady se hře automaticky vracejí, dokud je dítě nezvládne.</p>';
+  }
+  $('#statsBox').innerHTML = h;
+}
+$('#maxRange').addEventListener('input', e=>{ S.settings.max = +e.target.value; $('#maxLbl').textContent = S.settings.max; save(); });
+$$('#parent .opt[data-set]').forEach(o=>o.addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  S.settings[o.dataset.set] = b.dataset.v; save(); renderParent(); SFX.tap();
+}));
+$('#nameInp').addEventListener('input', e=>{ S.settings.name = e.target.value.trim(); save(); });
+$('#presetA').onclick = ()=>{ Object.assign(S.settings,{max:5,count:'3',ops:'both',type:'result'}); save(); renderParent(); };
+$('#presetB').onclick = ()=>{ Object.assign(S.settings,{max:5,count:'mix',ops:'both',type:'mix'}); save(); renderParent(); };
+$('#presetC').onclick = ()=>{ Object.assign(S.settings,{max:10,count:'mix',ops:'both',type:'mix'}); save(); renderParent(); };
+$('#resetBtn').onclick = (e)=>{
+  const b = e.currentTarget;
+  if(!b.dataset.arm){ b.dataset.arm = '1'; b.textContent = 'Opravdu smazat? Klikněte znovu'; setTimeout(()=>{ delete b.dataset.arm; b.textContent='Smazat hvězdy, nálepky a statistiku'; }, 4000); return; }
+  delete b.dataset.arm; b.textContent='Smazat hvězdy, nálepky a statistiku';
+  const keep = S.settings; S = JSON.parse(JSON.stringify(DEFAULT)); S.settings = keep; save(); applyTheme(); renderParent();
+};
+
+/* =============================================================
+   INIT
+   ============================================================= */
+if(S.world >= unlockedWorlds()) S.world = 0;
+applyTheme(); show('home');
+</script>
+</body>
+</html>
