@@ -281,14 +281,21 @@ td{padding:3px 6px;border-bottom:1px solid #eee}
         <button data-v="always">obrázky vždy vidět</button><button data-v="hint">obrázky až po 💡</button>
       </div>
       <div class="opt" data-set="readAloud">
-        <button data-v="1">🔊 číst příklady nahlas</button><button data-v="0">nečíst</button>
+        <button data-v="1">🔊 hlas zapnutý</button><button data-v="0">bez hlasu</button>
+      </div>
+      <div class="small" style="margin:-4px 0 10px">Hlas říká jen instrukce, pochvaly, vtipy při chybě a provází nápovědou 💡. Příklady sám nečte, jen po ťuknutí na 🔊.</div>
+      <h3>Hlas</h3>
+      <div class="opt" id="voiceList"></div>
+      <h3>Rychlost hlasu</h3>
+      <div class="opt" data-set="rate">
+        <button data-v="0.85">pomaleji</button><button data-v="1">normálně</button><button data-v="1.12">rychleji</button>
       </div>
       <div class="opt" data-set="sound">
         <button data-v="1">🎵 zvukové efekty</button><button data-v="0">bez efektů</button>
       </div>
       <h3>Oslovení dítěte (5. pád, nepovinné)</h3>
       <input type="text" id="nameInp" placeholder="např. Nino" maxlength="20">
-      <div class="small" style="margin-top:6px">Hlas pak říká třeba „Výborně, Nino!“. Pokud se hlas neozývá, zkontrolujte v telefonu/tabletu, že je nainstalovaný český hlas pro převod textu na řeč (Nastavení → Usnadnění → Převod textu na řeč).</div>
+      <div class="small" style="margin-top:6px">Hlas pak říká třeba „Výborně, Nino!“. Hlas pochází ze zařízení, takže na každém tabletu/mobilu zní jinak. Nejhezčí české ženské hlasy (⭐): <b>iPad/iPhone</b> – Nastavení → Zpřístupnění → Předčítaný obsah → Hlasy → Čeština → stáhnout „Zuzana (vylepšený)“. <b>Android</b> – Nastavení → Usnadnění → Převod textu na řeč → Google → čeština → nainstalovat hlasová data a vybrat ženský hlas. <b>Počítač</b> – v prohlížeči Microsoft Edge je velmi přirozený hlas „Vlasta“.</div>
     </div>
 
     <div class="card">
@@ -349,7 +356,7 @@ const GAGS = [
 const KEY = 'kouzelnePocitani_v1';
 const DEFAULT = {
   stars:0, answered:0, correct:0, world:0, stickers:{}, seenIntro:false, review:[], stats:{}, cats:{},
-  settings:{max:5,count:'3',ops:'both',type:'result',perRound:'10',zeros:'rare',pictures:'hint',readAloud:'1',sound:'1',name:''}
+  settings:{max:5,count:'3',ops:'both',type:'result',perRound:'10',zeros:'rare',pictures:'hint',readAloud:'1',sound:'1',name:'',voice:'',rate:'1'}
 };
 let S;
 function load(){
@@ -403,19 +410,33 @@ const SFX = {
    SPEECH (Czech TTS)
    ============================================================= */
 let csVoice = null;
+// Czech voices sorted from the nicest female ones down; male voices last
+function voiceScore(v){
+  const n = v.name;
+  if(/Vlasta/i.test(n)) return 100;                                   // Microsoft Edge – neural, very natural
+  if(/Zuzana/i.test(n) && /Enhanced|Premium|vylepšen|prémi/i.test(n)) return 90; // iOS/macOS enhanced
+  if(/Google/i.test(n)) return 80;                                    // Chrome / Android – female
+  if(/Zuzana|Iveta|female|žen/i.test(n)) return 70;
+  if(/Jakub|Anton|male|muž/i.test(n)) return 10;
+  return 50;
+}
+function csVoices(){
+  if(!('speechSynthesis' in window)) return [];
+  return speechSynthesis.getVoices().filter(v=>/^cs/i.test(v.lang)).sort((a,b)=>voiceScore(b)-voiceScore(a));
+}
 function pickVoice(){
-  if(!('speechSynthesis' in window)) return;
-  const vs = speechSynthesis.getVoices();
-  csVoice = vs.find(v=>/^cs/i.test(v.lang) && /female|žen|Zuzana|Iveta/i.test(v.name)) || vs.find(v=>/^cs/i.test(v.lang)) || null;
+  const vs = csVoices();
+  csVoice = vs.find(v=>v.name===S.settings.voice) || vs[0] || null;
+  if($('#parent') && $('#parent').classList.contains('on')) renderVoices();
 }
 if('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
 function say(text, {force=false, rate=0.95}={}){
   return new Promise(res=>{
-    if(!('speechSynthesis' in window) || (S.settings.readAloud!=='1' && !force)){ return setTimeout(res, Math.min(1400, 300+text.length*25)); }
+    if(!('speechSynthesis' in window) || (S.settings.readAloud!=='1' && force!=='test')){ return setTimeout(res, Math.min(1400, 300+text.length*25)); }
     try{
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'cs-CZ'; if(csVoice) u.voice = csVoice; u.rate = rate; u.pitch = 1.15;
+      u.lang = 'cs-CZ'; if(csVoice) u.voice = csVoice; u.rate = rate * (+S.settings.rate||1); u.pitch = 1.0;
       let done = false; const fin = ()=>{ if(!done){ done = true; res(); } };
       u.onend = fin; u.onerror = fin;
       setTimeout(fin, 1500 + text.length*95);
@@ -613,17 +634,17 @@ function nextProblem(first){
   renderScene(S.settings.pictures==='always');
   busy = false;
   if(first && !S.seenIntro){ intro(); }
-  else readProblem();
+  else if(first){ say(pick(['Jdeme na to!','Hurá do počítání!','Tak jdeme na to!'])); }
 }
 async function intro(){
   S.seenIntro = true; save(); busy = true;
   const tk = hintToken;
-  await say('Ahoj! Spočítej příklad a ťukni na správné číslo dole.', {force:true});
+  await say('Ahoj! Spočítej příklad a ťukni na správné číslo dole.');
   if(tk!==hintToken) return;
   const key = $(`.key[data-k="${R.p.answer}"]`);
   if(key){ const r = key.getBoundingClientRect(); const h = document.createElement('div'); h.className='hand'; h.textContent='👆';
     h.style.left = (r.left + r.width/2 - 25)+'px'; h.style.top = (r.bottom - 10)+'px'; document.body.appendChild(h); setTimeout(()=>h.remove(), 3500); }
-  busy = false; readProblem();
+  busy = false;
 }
 function problemText(p){
   const w = (i)=> i===p.miss ? 'kolik' : NUMW[p.nums[i]];
@@ -631,8 +652,7 @@ function problemText(p){
   s += p.miss==='r' ? ' je kolik?' : ' je ' + NUMW[p.result] + '?';
   return s;
 }
-function readProblem(){ say(problemText(R.p)); }
-$('#sayBtn').onclick = ()=>{ SFX.tap(); say(problemText(R.p), {force:true}); };
+$('#sayBtn').onclick = ()=>{ SFX.tap(); say(problemText(R.p)); };
 
 function renderProblem(filled=null, cls=''){
   const p = R.p; let h = '';
@@ -698,7 +718,7 @@ async function playHint(full){
     drawItems(steps[s].items, prevLen); prevLen = steps[s].items.length;
     hl(s*2); if(s>0) toks[s*2-1].classList.add('hl');
     SFX.pop();
-    await say(steps[s].say, {force:true});
+    await say(steps[s].say);
     if(tk!==hintToken) return;
     if(s>0 && p.miss==='r'){
       const o = steps[s].op, k = steps[s].k; const nv = o==='+'? v+k : v-k;
@@ -706,7 +726,7 @@ async function playHint(full){
       const pill = document.createElement('div'); pill.className='pill';
       pill.innerHTML = `${v} ${o==='+'?'+':'−'} ${k} = ${last && !full ? '<span class="q">?</span>' : nv}`;
       $('#pills').appendChild(pill);
-      if(!last || full) await say(`${NUMW[v]} ${o==='+'?'plus':'mínus'} ${NUMW[k]} je ${NUMW[nv]}.`, {force:true});
+      await sleep(600);
       v = nv;
     } else if(s>0){ v = steps[s].op==='+' ? v + p.nums[s] : v - p.nums[s]; }
     await sleep(250);
@@ -724,12 +744,12 @@ async function playHint(full){
       const e = targets[i]; e.classList.remove('count'); void e.offsetWidth; e.classList.add('count');
       e.insertAdjacentHTML('beforeend', `<span class="n">${i+1}</span>`);
       tone(500+i*40,0,.1,'sine',.12);
-      await say(NUMW[i+1], {force:true, rate:1.05});
+      await say(NUMW[i+1], {rate:1.05});
     }
     $(`.key[data-k="${p.answer}"]`)?.classList.add('glow');
-    await say(p.miss==='r' ? 'Ťukni na ' + NUMW[p.answer] + '.' : 'Chybí ' + NUMW[p.answer] + '. Ťukni na ' + NUMW[p.answer] + '.', {force:true});
+    await say(p.miss==='r' ? 'Ťukni na ' + NUMW[p.answer] + '.' : 'Chybí ' + NUMW[p.answer] + '. Ťukni na ' + NUMW[p.answer] + '.');
   } else {
-    await say(p.miss==='r' ? 'Kolik jich zůstalo? Spočítej je.' : 'Spočítej obrázky s otazníkem.', {force:true});
+    await say(p.miss==='r' ? 'Kolik jich zůstalo? Spočítej je.' : 'Spočítej obrázky s otazníkem.');
   }
   if(tk===hintToken){ busy = false; R.inHint = false; }
 }
@@ -758,7 +778,7 @@ async function answer(v, keyEl){
     if(firstTry) flyStar(keyEl);
     let txt = pick(PRAISE); if(S.settings.name && Math.random()<.4) txt = txt.replace('!', ', '+S.settings.name+'!');
     if(R.combo>0 && R.combo%3===0){ txt = R.combo + ' správně za sebou! Jsi hvězda!'; toast('🔥'); }
-    await say(txt, {force:false});
+    await say(txt);
     await sleep(500);
     if(myId!==ansId) return;
     R.i++; nextProblem();
@@ -773,7 +793,7 @@ async function answer(v, keyEl){
     renderProblem(null);
     if(myId!==ansId) return;
     if(R.tries>=2){ await playHint(true); if(myId===ansId) busy = false; }
-    else { await say('Zkus to znovu.', {force:false}); if(myId===ansId) busy = false; }
+    else { await say('Zkus to znovu.'); if(myId===ansId) busy = false; }
   }
 }
 let lastGag = -1;
@@ -790,7 +810,7 @@ async function gag(){
   if(g.m) mascotAnim(g.m);
   bubble(pick(['😵','🙈','😜','🤪','😂']));
   (SFX[g.s]||SFX.boing)();
-  await say(g.say, {force:false});
+  await say(g.say);
   await sleep(500);
   m.firstChild.textContent = mascotChar; box.innerHTML='';
 }
@@ -864,6 +884,7 @@ function renderParent(){
     const k = o.dataset.set; o.querySelectorAll('button').forEach(b=>b.classList.toggle('on', String(st[k])===b.dataset.v));
   });
   $('#nameInp').value = st.name||'';
+  renderVoices();
   const pct = S.answered ? Math.round(100*S.correct/S.answered) : 0;
   const catName = {'2r':'2 čísla, výsledek','3r':'3 čísla, výsledek','2m':'2 čísla, chybějící číslo','3m':'3 čísla, chybějící číslo'};
   let h = `<p>Vyřešeno příkladů: <b>${S.answered}</b>, napoprvé správně: <b>${S.correct}</b> (${pct} %). Hvězd celkem: <b>${S.stars}</b>.</p>`;
@@ -881,6 +902,15 @@ function renderParent(){
     }).join('') + '</table><p>Chybné příklady se hře automaticky vracejí, dokud je dítě nezvládne.</p>';
   }
   $('#statsBox').innerHTML = h;
+}
+function renderVoices(){
+  const vs = csVoices(), box = $('#voiceList'); if(!box) return;
+  if(!vs.length){ box.innerHTML = '<div class="small">V tomto zařízení/prohlížeči není český hlas. Návod na doinstalování je níže.</div>'; return; }
+  box.innerHTML = vs.map((v,i)=>`<button data-vn="${i}" class="${csVoice && v.name===csVoice.name?'on':''}">▶ ${v.name.replace(/Microsoft |Online |\(Natural\)|- Czech.*|\(Czech.*\)/g,'').trim()}${voiceScore(v)>=80?' ⭐':''}</button>`).join('');
+  box.querySelectorAll('button').forEach(b=>b.onclick = ()=>{
+    const v = vs[+b.dataset.vn]; S.settings.voice = v.name; csVoice = v; save(); renderVoices();
+    say('Ahoj! Já jsem tvoje průvodkyně. Výborně, to je správně!', {force:'test'});
+  });
 }
 $('#maxRange').addEventListener('input', e=>{ S.settings.max = +e.target.value; $('#maxLbl').textContent = S.settings.max; save(); });
 $$('#parent .opt[data-set]').forEach(o=>o.addEventListener('click', e=>{
