@@ -54,6 +54,16 @@ button{font-family:inherit;color:inherit;border:none;cursor:pointer;touch-action
   color:#fff;font-size:min(18vw,80px);box-shadow:0 10px 0 #0003,0 0 0 10px #fff8;animation:pulse 1.6s ease-in-out infinite;display:flex;align-items:center;justify-content:center;padding-left:10px}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
 .homerow{display:flex;gap:16px;margin-top:8px}
+.mascotrow{display:flex;align-items:flex-end;gap:4px}
+.homepet{font-size:min(14vw,14vh,90px);line-height:1;animation:bob 1.7s ease-in-out infinite reverse;filter:drop-shadow(0 6px 5px #0002)}
+#petC{font-size:min(10vw,8vh,64px);line-height:1;animation:bob 1.7s ease-in-out infinite reverse}
+#petC.jump{animation:jump .7s}
+.petslot{width:72px;height:72px;font-size:50px}
+.petslot.sel{outline:5px solid var(--accent);outline-offset:2px}
+.wcard .crown{position:absolute;top:6px;right:10px;font-size:34px}
+.egg{font-size:min(34vw,160px)}
+.crack{animation:crack .45s}
+@keyframes crack{0%,100%{transform:rotate(0) scale(1)}25%{transform:rotate(-18deg) scale(1.1)}60%{transform:rotate(16deg) scale(1.12)}}
 .nextworld{background:var(--card);border-radius:20px;padding:6px 14px;display:flex;align-items:center;gap:10px;font-size:24px;font-weight:800}
 .bar{width:120px;height:16px;background:#0001;border-radius:99px;overflow:hidden}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,#fbbf24,#f472b6);border-radius:99px}
@@ -62,7 +72,7 @@ button{font-family:inherit;color:inherit;border:none;cursor:pointer;touch-action
 
 /* ---------- play ---------- */
 .path{flex:1;display:flex;align-items:center;gap:4px;position:relative;height:40px}
-.dot{flex:1;height:12px;border-radius:99px;background:#fff9}
+.dot{flex:1;height:12px;border-radius:99px;background:#fff9;box-shadow:0 0 0 2px #0000001a inset}
 .dot.ok{background:#fbbf24}.dot.meh{background:#c4b5fd}.dot.cur{background:#fff;box-shadow:0 0 0 3px var(--accent)}
 .gift{font-size:30px}
 #stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;position:relative}
@@ -83,6 +93,11 @@ button{font-family:inherit;color:inherit;border:none;cursor:pointer;touch-action
 #pills{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;min-height:0}
 .pill{background:#fff;border-radius:999px;padding:0 14px;font-size:min(7vw,30px);font-weight:800;box-shadow:0 3px 0 #0002;animation:pop .35s}
 .pill .q{color:var(--accent)}
+.pill.done{background:#dcfce7;color:#166534}
+.subq{display:flex;align-items:center;gap:10px;background:#fff;border-radius:22px;padding:4px 16px;box-shadow:0 0 0 4px #fde68a,0 6px 0 #0002;font-size:min(10vw,7vh,60px);font-weight:800;animation:pop .35s}
+.subq .op{color:var(--accent2)}
+.subq .ans{font-size:inherit}
+#pills{flex-direction:column;align-items:center}
 #scene{width:100%;flex:1;min-height:60px;max-height:34vh;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:4px;padding:4px}
 .it{position:relative;display:flex;align-items:center;justify-content:center;border-radius:14px;transition:all .35s;animation:pop .35s both}
 .it.add{background:#bbf7d0;box-shadow:0 0 0 3px #22c55e inset}
@@ -97,7 +112,7 @@ button{font-family:inherit;color:inherit;border:none;cursor:pointer;touch-action
 .tools{display:flex;gap:10px;justify-content:center;margin:4px 0}
 .tools .btn{min-width:58px;min-height:54px;font-size:28px}
 #pad{display:grid;gap:min(2vw,10px);padding:6px 0 2px;justify-content:center}
-.key{font-size:min(9vw,6vh,46px);font-weight:800;border-radius:20px;background:#fff;box-shadow:0 6px 0 #c084fc;aspect-ratio:1;min-width:0;display:flex;align-items:center;justify-content:center;transition:transform .08s}
+.key{font-size:min(9vw,6vh,46px);font-weight:800;border-radius:20px;background:#fff;box-shadow:0 6px 0 #c084fc,0 0 0 2px #0000001a;aspect-ratio:1;min-width:0;display:flex;align-items:center;justify-content:center;transition:transform .08s}
 .key:active{transform:translateY(4px);box-shadow:0 2px 0 #c084fc}
 .key.glow{animation:glow 0.8s ease-in-out infinite;background:#fef08a}
 @keyframes glow{0%,100%{box-shadow:0 6px 0 #f59e0b,0 0 0 0 #fbbf24}50%{box-shadow:0 6px 0 #f59e0b,0 0 0 10px #fbbf2466}}
@@ -137,7 +152,7 @@ button{font-family:inherit;color:inherit;border:none;cursor:pointer;touch-action
 .wcard .e{font-size:76px;line-height:1}
 .wcard .lock{position:absolute;inset:0;border-radius:26px;background:#3b2a5acc;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:30px;font-weight:800}
 .wcard.sel{outline:6px solid #fff;outline-offset:-6px}
-.wcard .stk{font-size:22px;font-weight:800}
+.wcard .stk{font-size:20px;font-weight:800;background:#fff;color:#3b2a5a;border-radius:99px;padding:0 12px;margin-top:6px}
 .album{flex:1;overflow:auto;padding-bottom:20px}
 .arow{background:var(--card);border-radius:24px;padding:10px;margin:10px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .arow .w{font-size:44px;margin-right:6px}
@@ -187,12 +202,13 @@ td{padding:3px 6px;border-bottom:1px solid #eee}
     </div>
     <div class="center">
       <div class="title" id="homeTitle">Kouzelné počítání</div>
-      <div class="bigmascot" id="homeMascot">🦄</div>
+      <div class="mascotrow"><div class="bigmascot" id="homeMascot">🦄</div><div class="homepet" id="homePet"></div></div>
       <button class="playbtn" id="playBtn" aria-label="Hrát">▶</button>
       <div class="nextworld" id="nextWorld"></div>
       <div class="homerow">
         <button class="btn" id="worldsBtn" aria-label="Světy">🗺️</button>
         <button class="btn" id="albumBtn" aria-label="Nálepky">📒</button>
+        <button class="btn" id="petsBtn" aria-label="Kamarádi">🐾</button>
       </div>
     </div>
   </section>
@@ -206,7 +222,7 @@ td{padding:3px 6px;border-bottom:1px solid #eee}
       <div class="starpill"><b>⭐</b><span id="playStars">0</span></div>
     </div>
     <div id="stage">
-      <div class="mrow"><div id="mascot">🦄<div id="bubble"></div></div></div>
+      <div class="mrow"><div id="mascot">🦄<div id="bubble"></div></div><div id="petC"></div></div>
       <div id="problem"></div>
       <div id="pills"></div>
       <div id="scene"></div>
@@ -229,6 +245,12 @@ td{padding:3px 6px;border-bottom:1px solid #eee}
   <section id="albumS" class="screen">
     <div class="topbar"><button class="btn" data-home>🏠</button><div class="sp"></div><div class="starpill">📒 <span id="albumCount">0</span></div></div>
     <div class="album" id="albumList"></div>
+  </section>
+
+  <!-- PETS -->
+  <section id="petsS" class="screen">
+    <div class="topbar"><button class="btn" data-home>🏠</button><div class="sp"></div><div class="starpill">🐾 <span id="petCount">0</span></div></div>
+    <div class="album"><div class="arow" id="petGrid" style="justify-content:center"></div></div>
   </section>
 
   <!-- END OF ROUND -->
@@ -278,12 +300,12 @@ td{padding:3px 6px;border-bottom:1px solid #eee}
     <div class="card">
       <h3>Pomůcky a zvuk</h3>
       <div class="opt" data-set="pictures">
-        <button data-v="always">obrázky vždy vidět</button><button data-v="hint">obrázky až po 💡</button>
+        <button data-v="always">obrázky vždy vidět</button><button data-v="hint">obrázky až po 💡</button><button data-v="none">bez obrázků (jen počítat zpaměti)</button>
       </div>
       <div class="opt" data-set="readAloud">
         <button data-v="1">🔊 hlas zapnutý</button><button data-v="0">bez hlasu</button>
       </div>
-      <div class="small" style="margin:-4px 0 10px">Hlas říká jen instrukce, pochvaly, vtipy při chybě a provází nápovědou 💡. Příklady sám nečte, jen po ťuknutí na 🔊.</div>
+      <div class="small" style="margin:-4px 0 10px">Hlas nikdy neříká čísla ani příklady – jen instrukce, pochvaly a vtipy při chybě. 🔊 zopakuje instrukci. Hvězdička ⭐ je jen za příklad vyřešený napoprvé a bez nápovědy 💡.</div>
       <h3>Hlas</h3>
       <div class="opt" id="voiceList"></div>
       <h3>Rychlost hlasu</h3>
@@ -293,9 +315,7 @@ td{padding:3px 6px;border-bottom:1px solid #eee}
       <div class="opt" data-set="sound">
         <button data-v="1">🎵 zvukové efekty</button><button data-v="0">bez efektů</button>
       </div>
-      <h3>Oslovení dítěte (5. pád, nepovinné)</h3>
-      <input type="text" id="nameInp" placeholder="např. Nino" maxlength="20">
-      <div class="small" style="margin-top:6px">Hlas pak říká třeba „Výborně, Nino!“. Hlas pochází ze zařízení, takže na každém tabletu/mobilu zní jinak. Nejhezčí české ženské hlasy (⭐): <b>iPad/iPhone</b> – Nastavení → Zpřístupnění → Předčítaný obsah → Hlasy → Čeština → stáhnout „Zuzana (vylepšený)“. <b>Android</b> – Nastavení → Usnadnění → Převod textu na řeč → Google → čeština → nainstalovat hlasová data a vybrat ženský hlas. <b>Počítač</b> – v prohlížeči Microsoft Edge je velmi přirozený hlas „Vlasta“.</div>
+<div class="small" style="margin-top:6px">Tip: Hlas pak říká třeba „Výborně, Nino!“. Hlas pochází ze zařízení, takže na každém tabletu/mobilu zní jinak. Nejhezčí české ženské hlasy (⭐): <b>iPad/iPhone</b> – Nastavení → Zpřístupnění → Předčítaný obsah → Hlasy → Čeština → stáhnout „Zuzana (vylepšený)“. <b>Android</b> – Nastavení → Usnadnění → Převod textu na řeč → Google → čeština → nainstalovat hlasová data a vybrat ženský hlas. <b>Počítač</b> – v prohlížeči Microsoft Edge je velmi přirozený hlas „Vlasta“.</div>
     </div>
 
     <div class="card">
@@ -333,10 +353,63 @@ const WORLDS = [
    items:['⭐','🪐','🌙','🚀','☄️'], stickers:['🚀','🪐','🌙','☄️','👽','🛸','🌟','🌍'], floats:['⭐','✨','🌟','💫'], ground:['#a5b4fc','#818cf8']},
   {id:'cukr', name:'Sladké městečko',     mascot:'🧚‍♀️', need:170, bg:['#fff1d6','#ffb3d1'], accent:'#f43f5e', accent2:'#d946ef',
    items:['🧁','🍭','🍩','🍬','🍪'], stickers:['🍰','🍦','🍭','🍩','🍪','🧁','🍫','🍒'], floats:['🍬','🍭','✨','🧁'], ground:['#fbcfe8','#f9a8d4']},
+  // ---- new worlds (unlock relative to the stars she had when they were added) ----
+  {id:'mikulas', name:'Mikulášská nadílka', mascot:'👼', rel:0, bg:['#1e3a8a','#0f172a'], accent:'#f43f5e', accent2:'#2563eb',
+   items:['🍊','🍬','🥜','🍫','🍭'], stickers:['👼','😈','🍊','🥜','🍫','🔔','📖','🍭'], floats:['❄️','⭐','❄️','✨'], ground:['#e0f2fe','#ffffff']},
+  {id:'vanoce', name:'Vánoční království', mascot:'⛄', rel:15, bg:['#dbeafe','#93c5fd'], accent:'#dc2626', accent2:'#16a34a',
+   items:['🎄','🎁','⭐','🔔','🍪'], stickers:['🎄','🎁','⛄','🦌','🔔','🕯️','🧦','🍪'], floats:['❄️','❄️','✨','⭐'], ground:['#ffffff','#e0f2fe']},
+  {id:'strasidla', name:'Strašidelný hrad', mascot:'👻', rel:50, bg:['#7c3aed','#1e1b4b'], accent:'#f97316', accent2:'#a855f7',
+   items:['🎃','🦇','🍬','🕯️','🍭'], stickers:['👻','🎃','🦇','🕷️','🕸️','🧛‍♀️','🍬','🏰'], floats:['🦇','🍂','✨','🦇'], ground:['#4c1d95','#2e1065']},
+  {id:'carodejnice', name:'Čarodějnická škola', mascot:'🧙‍♀️', rel:90, bg:['#a7f3d0','#6d28d9'], accent:'#ec4899', accent2:'#7c3aed',
+   items:['🔮','🧪','⭐','🍄','🧹'], stickers:['🧙‍♀️','🔮','🧪','🧹','🐈‍⬛','📜','🌙','🦉'], floats:['✨','⭐','🌙','✨'], ground:['#065f46','#064e3b']},
+  {id:'draci', name:'Dračí hory', mascot:'🐉', rel:135, bg:['#fed7aa','#f97316'], accent:'#dc2626', accent2:'#b45309',
+   items:['💎','🔥','🥚','👑','🌟'], stickers:['🐉','🐲','🔥','💎','🏰','🛡️','🥚','🌋'], floats:['🔥','✨','💎','☁️'], ground:['#92400e','#78350f']},
+  {id:'dino', name:'Dinosauří ostrov', mascot:'🦕', rel:185, bg:['#d9f99d','#4ade80'], accent:'#ea580c', accent2:'#15803d',
+   items:['🦴','🥚','🌴','🦖','🍃'], stickers:['🦕','🦖','🦴','🥚','🌴','🌋','🐊','🦎'], floats:['🍃','🌿','☁️','🦋'], ground:['#a16207','#854d0e']},
+  {id:'safari', name:'Safari', mascot:'🦁', rel:240, bg:['#fef08a','#fb923c'], accent:'#e11d48', accent2:'#ca8a04',
+   items:['🍌','🐘','🦒','🦓','🐒'], stickers:['🦁','🐘','🦒','🦓','🐒','🦛','🐆','🦜'], floats:['☀️','🍃','🦋','☁️'], ground:['#d97706','#b45309']},
+  {id:'led', name:'Tučňákova země', mascot:'🐧', rel:300, bg:['#f0f9ff','#7dd3fc'], accent:'#0ea5e9', accent2:'#6366f1',
+   items:['🐟','❄️','🧊','⛸️','🐧'], stickers:['🐧','🐻‍❄️','⛸️','🧊','🏔️','🐋','🎿','❄️'], floats:['❄️','❄️','✨','❄️'], ground:['#ffffff','#e0f2fe']},
+  {id:'pirati', name:'Pirátský ostrov', mascot:'🦜', rel:365, bg:['#a5f3fc','#0891b2'], accent:'#f59e0b', accent2:'#0e7490',
+   items:['💰','⚓','🗺️','🐚','🍌'], stickers:['🏴‍☠️','🦜','⚓','💰','🗺️','🏝️','🦈','🧭'], floats:['☁️','🐟','✨','☁️'], ground:['#fde68a','#fcd34d']},
+  {id:'park', name:'Zábavní park', mascot:'🐼', rel:435, bg:['#fbcfe8','#c4b5fd'], accent:'#f43f5e', accent2:'#8b5cf6',
+   items:['🎈','🍿','🍦','🎠','🍭'], stickers:['🎡','🎢','🎠','🎪','🎈','🍿','🎟️','🧸'], floats:['🎈','🎈','✨','🎉'], ground:['#a78bfa','#8b5cf6']},
 ];
+const PETS = ['🐶','🐱','🐰','🐹','🐼','🐨','🦊','🐯','🐸','🐵','🐥','🐢','🐞','🐝','🦔','🐿️','🦩','🦦','🐳','🐙','🦥','🐌','🐑','🐴','🐮','🐷','🐔','🦄','🐲','🦋'];
 const NUMW = ['nula','jedna','dva','tři','čtyři','pět','šest','sedm','osm','devět','deset','jedenáct','dvanáct','třináct','čtrnáct','patnáct','šestnáct','sedmnáct','osmnáct','devatenáct','dvacet'];
 const PRAISE = ['Výborně!','Super!','Paráda!','Bezva!','Jsi šikulka!','Hurá, správně!','Skvělé!','To je ono!'];
 const PRAISE_E = ['🤩','🥳','😍','🌟','💖','👏'];
+// Everything the voice can say. No numbers are ever spoken. ids = file names of optional recordings in hlas/<id>.mp3
+const PH = {
+  intro:'Ahoj! Spočítej příklad a ťukni dole na správné číslo.',
+  instr:'Spočítej příklad a ťukni na správné číslo.',
+  start1:'Jdeme na to!', start2:'Hurá do počítání!', start3:'Tak jdeme na to!',
+  again:'Zkus to znovu.',
+  combo:'Zase správně! Jsi úplná hvězda!',
+  pics:'Pomůžou ti obrázky. Spočítej je.',
+  pics_q:'Kolik obrázků s otazníkem tam chybí? Spočítej je.',
+  g_first:'Nejdřív spočítej jen první dvě čísla.',
+  g_plus:'Výborně! Teď k tomu přičti poslední číslo.',
+  g_minus:'Výborně! Teď od toho odečti poslední číslo.',
+  g_plus2:'Teď k tomu přičti poslední číslo.',
+  g_minus2:'Teď od toho odečti poslední číslo.',
+  g_done:'Super! Spočítala jsi to sama!',
+  end_all:'Úžasné! Všechno správně!',
+  end:'Hotovo! Podívej, kolik máš hvězdiček.',
+  gift:'Ťukni na dárek!',
+  sticker:'Nová nálepka do sbírky!',
+  allstickers:'Máš všechny nálepky z tohoto světa!',
+  locked:'Tenhle svět je zatím zamčený. Sbírej hvězdičky!',
+  test:'Ahoj! Já jsem tvoje průvodkyně. Výborně, to je správně!',
+  newworlds:'Ahoj! Přibylo deset nových světů a kouzelná vajíčka s kamarády! Začínáme Mikulášskou nadílkou.',
+  double:'Všechno správně! Dostáváš dvě nálepky!',
+  crown:'Celý svět máš hotový! Dostáváš korunku!',
+  egg:'Kouzelné vajíčko! Ťukej na něj, ať se vylíhne!',
+  hatch:'Hurá! Vylíhl se nový kamarád!',
+  pets:'Vyber si kamaráda, který s tebou bude počítat.',
+  petpick:'Tohle je tvůj kamarád!',
+};
+PRAISE.forEach((t,i)=>PH['praise'+i]=t);
 const GAGS = [
   {m:'m-squish', g:'drop',  e:'🎂', s:'splat', say:'Jejda! Na hlavu spadl dort!'},
   {m:'m-sneeze', g:'burst', e:'💨', s:'sneeze',say:'Hepčí! To nebylo ono.'},
@@ -348,14 +421,18 @@ const GAGS = [
   {m:'m-shiver', g:'burst', e:'💨', s:'toot',  say:'Prrr! Pardon, to byl jen vítr.'},
   {m:'m-squish', g:'drop',  e:'🍉', s:'splat', say:'Bum! Meloun! To nebylo ono.'},
   {m:'',         g:'walk',  e:'🐢', s:'boing', say:'Pomalu jako želva. Zkusíme to znova?'},
+  {m:'m-shiver', g:'walk',  e:'👻', s:'boing', say:'Búúú! Malý duch říká: zkus to znovu!'},
+  {m:'',         g:'walk',  e:'🐧', s:'quack', say:'Tučňák jde kolem a kroutí hlavou. Ještě jednou!'},
 ];
+GAGS.forEach((g,i)=>PH['gag'+i]=g.say);
+WORLDS.forEach((w,i)=>{ PH['world'+i]=w.name; PH['unlock'+i]='Hurá! Odemkla jsi nový svět: '+w.name+'!'; });
 
 /* =============================================================
    STATE
    ============================================================= */
 const KEY = 'kouzelnePocitani_v1';
 const DEFAULT = {
-  stars:0, answered:0, correct:0, world:0, stickers:{}, seenIntro:false, review:[], stats:{}, cats:{},
+  stars:0, answered:0, correct:0, world:0, stickers:{}, seenIntro:false, pets:[], pet:'', rounds:0, crowns:[], review:[], stats:{}, cats:{},
   settings:{max:5,count:'3',ops:'both',type:'result',perRound:'10',zeros:'rare',pictures:'hint',readAloud:'1',sound:'1',name:'',voice:'',rate:'1'}
 };
 let S;
@@ -366,6 +443,8 @@ function load(){
 }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 load();
+if(S.newBase===undefined){ S.newBase = Math.max(S.stars, 170); S.announceNew = true; S.world = 5; save(); }
+WORLDS.forEach(w=>{ if(w.rel!==undefined) w.need = S.newBase + w.rel; });
 
 /* =============================================================
    HELPERS
@@ -430,9 +509,31 @@ function pickVoice(){
   if($('#parent') && $('#parent').classList.contains('on')) renderVoices();
 }
 if('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
-function say(text, {force=false, rate=0.95}={}){
+// Recorded voice (hlas/*.mp3) is used when present, otherwise the device's speech synthesis.
+let MP3 = false; const AUD = new Audio(); AUD.preload = 'auto';
+fetch('hlas/seznam.json', {cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{ if(j && j.length){ MP3 = true; if($('#parent').classList.contains('on')) renderVoices(); } }).catch(()=>{});
+const useMP3 = () => MP3 && (S.settings.voice==='' || S.settings.voice==='__mp3__');
+function say(id, {force=false, rate=0.95}={}){
+  const text = PH[id] || id;
   return new Promise(res=>{
-    if(!('speechSynthesis' in window) || (S.settings.readAloud!=='1' && force!=='test')){ return setTimeout(res, Math.min(1400, 300+text.length*25)); }
+    if(S.settings.readAloud!=='1' && force!=='test') return setTimeout(res, Math.min(1400, 300+text.length*25));
+    let done = false; const fin = ()=>{ if(!done){ done = true; res(); } };
+    if(useMP3() && PH[id]){
+      try{
+        hush();
+        AUD.src = 'hlas/' + id + '.mp3'; AUD.playbackRate = +S.settings.rate||1;
+        AUD.onended = fin; AUD.onerror = ()=>{ if(!done){ done = true; tts(text, rate).then(res); } };
+        setTimeout(fin, 2500 + text.length*110);
+        const pr = AUD.play(); if(pr && pr.catch) pr.catch(()=>{ if(!done){ done = true; tts(text, rate).then(res); } });
+        return;
+      }catch(e){}
+    }
+    tts(text, rate).then(fin);
+  });
+}
+function tts(text, rate=0.95){
+  return new Promise(res=>{
+    if(!('speechSynthesis' in window)) return setTimeout(res, Math.min(1400, 300+text.length*25));
     try{
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
@@ -444,7 +545,7 @@ function say(text, {force=false, rate=0.95}={}){
     }catch(e){ res(); }
   });
 }
-function hush(){ try{ speechSynthesis.cancel(); }catch(e){} }
+function hush(){ try{ speechSynthesis.cancel(); }catch(e){} try{ AUD.pause(); }catch(e){} }
 
 /* =============================================================
    THEME
@@ -483,7 +584,7 @@ function renderHome(){
   if(nxt){
     const prevNeed = [...WORLDS].reverse().find(w=>w.need<=S.stars).need;
     const pct = Math.round(100*(S.stars-prevNeed)/(nxt.need-prevNeed));
-    $('#nextWorld').innerHTML = `<span style="font-size:34px">🔒${nxt.mascot}</span><div class="bar"><i style="width:${pct}%"></i></div><span>${S.stars}/${nxt.need}⭐</span>`;
+    $('#nextWorld').innerHTML = `<span style="font-size:34px;white-space:nowrap">🔒${nxt.mascot}</span><div class="bar"><i style="width:${pct}%"></i></div><span>${S.stars}/${nxt.need}⭐</span>`;
     $('#nextWorld').style.display='flex';
   } else { $('#nextWorld').innerHTML = '👑 '+WORLDS.map(w=>w.mascot).join(''); }
 }
@@ -499,16 +600,16 @@ function renderWorlds(){
     const locked = S.stars < w.need;
     const got = (S.stickers[w.id]||[]).length;
     return `<button class="wcard ${i===S.world?'sel':''}" data-w="${i}" style="background:linear-gradient(160deg,${w.bg[0]},${w.bg[1]})">
-      <div class="e">${w.mascot}</div><div class="stk">📒 ${got}/${w.stickers.length}</div>
+      <div class="e">${w.mascot}</div><div class="stk">📒 ${got}/${w.stickers.length}</div>${got===w.stickers.length?'<div class="crown">👑</div>':''}
       ${locked?`<div class="lock"><div style="font-size:50px">🔒</div>${w.need} ⭐</div>`:''}</button>`;
   }).join('');
 }
 $('#worldGrid').addEventListener('click', e=>{
   const c = e.target.closest('[data-w]'); if(!c) return;
   const i = +c.dataset.w;
-  if(S.stars < WORLDS[i].need){ SFX.boing(); say(`Tenhle svět se odemkne za ${WORLDS[i].need} hvězdiček.`); return; }
+  if(S.stars < WORLDS[i].need){ SFX.boing(); say('locked'); return; }
   SFX.pop(); S.world = i; save(); applyTheme(); renderWorlds();
-  say(WORLDS[i].name);
+  say('world'+i);
 });
 $('#worldsBtn').onclick = ()=>{ SFX.tap(); renderWorlds(); show('worlds'); };
 
@@ -628,31 +729,25 @@ function nextProblem(first){
   hintToken++;
   if(!$('#play').classList.contains('on')) return;
   if(R.i >= R.n){ return endRound(); }
-  R.p = genProblem(); R.tries = 0; R.item = pick(WORLDS[S.world].items); R.hinted = false;
+  R.p = genProblem(); R.tries = 0; R.item = pick(WORLDS[S.world].items); R.helped = false; R.hinted = false; R.guide = null;
   renderPath(); renderProblem(); $('#pills').innerHTML=''; $('#gag').innerHTML='';
-  $$('.key').forEach(k=>k.classList.remove('glow'));
   renderScene(S.settings.pictures==='always');
   busy = false;
   if(first && !S.seenIntro){ intro(); }
-  else if(first){ say(pick(['Jdeme na to!','Hurá do počítání!','Tak jdeme na to!'])); }
+  else if(first && S.announceNew && S.stars >= WORLDS[5].need){ S.announceNew = false; save(); say('newworlds'); }
+  else if(first){ say(pick(['start1','start2','start3'])); }
 }
 async function intro(){
   S.seenIntro = true; save(); busy = true;
   const tk = hintToken;
-  await say('Ahoj! Spočítej příklad a ťukni na správné číslo dole.');
+  const h = document.createElement('div'); h.className='hand'; h.textContent='👆';
+  const r = $('#pad').getBoundingClientRect();
+  h.style.left = (r.left + r.width/2 - 25)+'px'; h.style.top = (r.bottom - 30)+'px'; document.body.appendChild(h); setTimeout(()=>h.remove(), 4000);
+  await say('intro');
   if(tk!==hintToken) return;
-  const key = $(`.key[data-k="${R.p.answer}"]`);
-  if(key){ const r = key.getBoundingClientRect(); const h = document.createElement('div'); h.className='hand'; h.textContent='👆';
-    h.style.left = (r.left + r.width/2 - 25)+'px'; h.style.top = (r.bottom - 10)+'px'; document.body.appendChild(h); setTimeout(()=>h.remove(), 3500); }
   busy = false;
 }
-function problemText(p){
-  const w = (i)=> i===p.miss ? 'kolik' : NUMW[p.nums[i]];
-  let s = w(0); p.ops.forEach((o,i)=> s += (o==='+'?' plus ':' mínus ') + w(i+1));
-  s += p.miss==='r' ? ' je kolik?' : ' je ' + NUMW[p.result] + '?';
-  return s;
-}
-$('#sayBtn').onclick = ()=>{ SFX.tap(); say(problemText(R.p)); };
+$('#sayBtn').onclick = ()=>{ SFX.tap(); if(!R||!R.p) return; say(R.guide ? (R.guide.step===1 ? 'g_first' : (R.guide.op==='+'?'g_plus2':'g_minus2')) : 'instr'); };
 
 function renderProblem(filled=null, cls=''){
   const p = R.p; let h = '';
@@ -664,124 +759,94 @@ function renderProblem(filled=null, cls=''){
   h += `<span class="tok op">=</span>`;
   h += p.miss==='r' ? box(filled) : `<span class="tok num">${p.result}</span>`;
   $('#problem').innerHTML = h;
+  if(R.guide) highlightGuide();
 }
 
-/* ---------- picture scene (the "dopočítadlo") ---------- */
-// builds the list of items step by step
-function sceneSteps(p){
-  const steps = []; let items = [];
-  const mk = (cls)=>({cls});
-  // first operand
-  const firstQ = p.miss===0;
-  items = Array.from({length:p.nums[0]}, ()=>mk(firstQ?'q':''));
-  steps.push({items: items.map(x=>({...x})), say: firstQ ? 'Kolik jich bylo na začátku?' : 'Máme ' + NUMW[p.nums[0]] + '.', val: firstQ?null:p.nums[0]});
-  let v = p.nums[0];
+/* ---------- picture scene (the "dopočítadlo") – never shows a number ---------- */
+function sceneItems(p){
+  let items = Array.from({length:p.nums[0]}, ()=>({cls: p.miss===0?'q':''}));
   p.ops.forEach((o,i)=>{
-    const k = p.nums[i+1]; const isQ = p.miss===i+1;
-    if(o==='+'){
-      for(let j=0;j<k;j++) items.push(mk(isQ?'q':'add'));
-      v += k;
-    } else {
-      let left = k;
-      for(let j=items.length-1; j>=0 && left>0; j--){ if(!items[j].cls.includes('out')){ items[j].cls = (isQ?'q ':'') + 'out'; left--; } }
-      v -= k;
-    }
-    const sayTxt = isQ ? (o==='+' ? 'Plus kolik?' : 'Mínus kolik?') :
-      (o==='+' ? 'Přidáme ' + NUMW[k] + '.' : 'Odebereme ' + NUMW[k] + '.');
-    steps.push({items: items.map(x=>({...x})), say: sayTxt, op:o, k, isQ});
+    const k = p.nums[i+1], isQ = p.miss===i+1;
+    if(o==='+'){ for(let j=0;j<k;j++) items.push({cls: isQ?'q':'add'}); }
+    else { let left = k; for(let j=items.length-1; j>=0 && left>0; j--){ if(!items[j].cls.includes('out')){ items[j].cls = (isQ?'q ':'') + 'out'; left--; } } }
   });
-  return steps;
+  return items;
 }
 function itemSize(count){
   const sc = $('#scene'); const W = sc.clientWidth || 300; const H = sc.clientHeight || 120;
   let s = Math.sqrt((W*H)/Math.max(count,1))*0.78;
   return Math.max(22, Math.min(68, s));
 }
-function drawItems(items, animateFrom=0){
+function drawItems(items, animate=true){
   const sc = $('#scene'); const sz = itemSize(items.length);
-  sc.innerHTML = items.map((it,i)=>`<span class="it ${it.cls}" style="width:${sz}px;height:${sz}px;font-size:${sz*0.72}px;${i<animateFrom?'animation:none':''}">${R.item}</span>`).join('');
+  sc.innerHTML = items.map((it,i)=>`<span class="it ${it.cls}" style="width:${sz}px;height:${sz}px;font-size:${sz*0.72}px;${animate?`animation-delay:${i*60}ms`:'animation:none'}">${R.item}</span>`).join('');
 }
 function renderScene(showFull){
   if(!R || !R.p) return;
+  if(R.guide){ drawGuideScene(false); return; }
   if(!showFull && !R.hinted){ $('#scene').innerHTML=''; return; }
-  const st = sceneSteps(R.p); drawItems(st[st.length-1].items, 999);
+  drawItems(sceneItems(R.p), false);
 }
-async function playHint(full){
-  const tk = ++hintToken; R.hinted = true; busy = true; R.inHint = true;
-  const p = R.p; const steps = sceneSteps(p);
-  $('#pills').innerHTML = '';
-  let prevLen = 0, v = p.nums[0];
-  const toks = $$('#problem .tok');
-  const hl = idx => { toks.forEach(t=>t.classList.remove('hl')); if(idx!=null && toks[idx]) toks[idx].classList.add('hl'); };
-  for(let s=0; s<steps.length; s++){
-    if(tk!==hintToken) return;
-    drawItems(steps[s].items, prevLen); prevLen = steps[s].items.length;
-    hl(s*2); if(s>0) toks[s*2-1].classList.add('hl');
-    SFX.pop();
-    await say(steps[s].say);
-    if(tk!==hintToken) return;
-    if(s>0 && p.miss==='r'){
-      const o = steps[s].op, k = steps[s].k; const nv = o==='+'? v+k : v-k;
-      const last = s===steps.length-1;
-      const pill = document.createElement('div'); pill.className='pill';
-      pill.innerHTML = `${v} ${o==='+'?'+':'−'} ${k} = ${last && !full ? '<span class="q">?</span>' : nv}`;
-      $('#pills').appendChild(pill);
-      await sleep(600);
-      v = nv;
-    } else if(s>0){ v = steps[s].op==='+' ? v + p.nums[s] : v - p.nums[s]; }
-    await sleep(250);
-  }
-  hl(null);
-  if(tk!==hintToken) return;
-  if(full){
-    // count the relevant items aloud
-    const els = $$('#scene .it');
-    let targets;
-    if(p.miss==='r') targets = els.filter(e=>!e.classList.contains('out'));
-    else targets = els.filter(e=>e.classList.contains('q'));
-    for(let i=0;i<targets.length;i++){
-      if(tk!==hintToken) return;
-      const e = targets[i]; e.classList.remove('count'); void e.offsetWidth; e.classList.add('count');
-      e.insertAdjacentHTML('beforeend', `<span class="n">${i+1}</span>`);
-      tone(500+i*40,0,.1,'sine',.12);
-      await say(NUMW[i+1], {rate:1.05});
-    }
-    $(`.key[data-k="${p.answer}"]`)?.classList.add('glow');
-    await say(p.miss==='r' ? 'Ťukni na ' + NUMW[p.answer] + '.' : 'Chybí ' + NUMW[p.answer] + '. Ťukni na ' + NUMW[p.answer] + '.');
-  } else {
-    await say(p.miss==='r' ? 'Kolik jich zůstalo? Spočítej je.' : 'Spočítej obrázky s otazníkem.');
-  }
-  if(tk===hintToken){ busy = false; R.inHint = false; }
+
+/* ---------- help ----------
+   3 numbers (result missing): guided steps – the child computes the first two numbers herself,
+   then adds/subtracts the last number to her own partial result. Nothing ever shows the answer.
+   Other problems: pictures to count. */
+const canGuide = p => p.nums.length===3 && p.miss==='r';
+function help(){
+  if(!R || !R.p) return;
+  R.helped = true;
+  if(canGuide(R.p)){ if(!R.guide) startGuide(); else say(R.guide.step===1?'g_first':(R.guide.op==='+'?'g_plus2':'g_minus2')); return; }
+  if(S.settings.pictures==='none'){ say('instr'); return; }
+  R.hinted = true; drawItems(sceneItems(R.p));
+  SFX.pop(); say(R.p.miss==='r' ? 'pics' : 'pics_q');
 }
-$('#hintBtn').onclick = ()=>{ if(!R||!R.p) return; SFX.tap(); playHint(false); };
+$('#hintBtn').onclick = ()=>{ if(busy) return; SFX.tap(); help(); };
+
+function startGuide(){
+  const p = R.p;
+  R.guide = {step:1, a:p.nums[0], op:p.ops[0], b:p.nums[1]};
+  R.guide.ans = R.guide.op==='+' ? R.guide.a + R.guide.b : R.guide.a - R.guide.b;
+  renderGuide(); SFX.pop(); say('g_first');
+}
+function highlightGuide(){
+  const toks = $$('#problem .tok'); toks.forEach(t=>t.classList.remove('hl'));
+  const idx = R.guide.step===1 ? [0,1,2] : [3,4];
+  idx.forEach(i=>toks[i] && toks[i].classList.add('hl'));
+}
+function renderGuide(subVal=null, cls=''){
+  const g = R.guide; highlightGuide();
+  let h = '';
+  if(g.step===2) h += `<div class="pill done">${R.p.nums[0]} ${R.p.ops[0]==='+'?'+':'−'} ${R.p.nums[1]} = ${g.a} ✓</div>`;
+  h += `<div class="subq"><span>${g.a}</span><span class="op">${g.op==='+'?'+':'−'}</span><span>${g.b}</span><span class="op">=</span><span class="tok ans ${cls}" id="subBox">${subVal===null?'?':subVal}</span></div>`;
+  $('#pills').innerHTML = h;
+  drawGuideScene(subVal===null && !cls);
+}
+function drawGuideScene(animate){
+  const g = R.guide;
+  if(S.settings.pictures==='none'){ $('#scene').innerHTML=''; return; }
+  let items = Array.from({length:g.a}, ()=>({cls:''}));
+  if(g.op==='+'){ for(let j=0;j<g.b;j++) items.push({cls:'add'}); }
+  else { for(let j=items.length-1, left=g.b; j>=0 && left>0; j--, left--) items[j].cls='out'; }
+  drawItems(items, animate);
+}
 
 /* ---------- answering ---------- */
-async function answer(v, keyEl){
-  if(!R || !R.p) return;
-  if(busy && !R.inHint) return; // ignore taps during animations (but allow answering during a hint)
-  R.inHint = false; hintToken++; hush(); busy = true; const myId = ++ansId;
-  SFX.tap();
-  const p = R.p;
+function stat(p){
   const st = S.stats[p.key] || (S.stats[p.key] = {a:0,w:0});
   const cat = (p.nums.length===3?'3':'2') + (p.miss==='r'?'r':'m');
   const ct = S.cats[cat] || (S.cats[cat] = {a:0,w:0});
+  return [st, ct];
+}
+async function answer(v, keyEl){
+  if(!R || !R.p || busy) return;
+  hintToken++; hush(); busy = true; const myId = ++ansId;
+  SFX.tap();
+  if(R.guide) return guideAnswer(v, myId);
+  const p = R.p; const [st, ct] = stat(p);
   if(v === p.answer){
     renderProblem(v, 'good');
-    const firstTry = R.tries===0;
-    st.a++; ct.a++; S.answered++;
-    if(firstTry){ S.correct++; S.stars++; R.combo++; } else { R.combo = 0; }
-    // review list handling
-    if(firstTry){ const idx = S.review.indexOf(p.key); if(idx>=0 && Math.random()<.6) S.review.splice(idx,1); }
-    R.res[R.i] = firstTry; save();
-    SFX.good(); confetti(firstTry?18:8);
-    mascotAnim('m-jump'); bubble(pick(PRAISE_E));
-    if(firstTry) flyStar(keyEl);
-    let txt = pick(PRAISE); if(S.settings.name && Math.random()<.4) txt = txt.replace('!', ', '+S.settings.name+'!');
-    if(R.combo>0 && R.combo%3===0){ txt = R.combo + ' správně za sebou! Jsi hvězda!'; toast('🔥'); }
-    await say(txt);
-    await sleep(500);
-    if(myId!==ansId) return;
-    R.i++; nextProblem();
+    await solved(myId, keyEl);
   } else {
     R.tries++; R.combo = 0;
     st.w++; ct.w++;
@@ -790,11 +855,54 @@ async function answer(v, keyEl){
     save();
     renderProblem(v, 'bad');
     await gag();
-    renderProblem(null);
     if(myId!==ansId) return;
-    if(R.tries>=2){ await playHint(true); if(myId===ansId) busy = false; }
-    else { await say('Zkus to znovu.'); if(myId===ansId) busy = false; }
+    renderProblem(null);
+    busy = false;
+    if(R.tries>=2 && !R.guide && !R.hinted) help();
+    else say('again');
   }
+}
+async function guideAnswer(v, myId){
+  const g = R.guide;
+  if(v === g.ans){
+    renderGuide(v, 'good'); SFX.good(); confetti(6); mascotAnim('m-jump'); bubble('👍');
+    if(g.step===1){
+      await sleep(900); if(myId!==ansId) return;
+      R.guide = {step:2, a:g.ans, op:R.p.ops[1], b:R.p.nums[2]};
+      R.guide.ans = R.guide.op==='+' ? R.guide.a + R.guide.b : R.guide.a - R.guide.b;
+      renderGuide(); busy = false;
+      say(R.guide.op==='+' ? 'g_plus' : 'g_minus');
+    } else {
+      await sleep(700); if(myId!==ansId) return;
+      R.guide = null; $('#pills').innerHTML = '';
+      renderProblem(v, 'good');
+      await solved(myId, null, 'g_done');
+    }
+  } else {
+    R.tries++; R.combo = 0; const [st, ct] = stat(R.p); st.w++; ct.w++; save();
+    renderGuide(v, 'bad');
+    await gag();
+    if(myId!==ansId) return;
+    renderGuide(); busy = false; say('again');
+  }
+}
+async function solved(myId, keyEl, line){
+  const p = R.p; const [st, ct] = stat(p);
+  const clean = R.tries===0 && !R.helped;   // a star only without mistakes and without help
+  if(R.tries===0){ st.a++; ct.a++; S.answered++; }
+  if(clean){ S.correct++; S.stars++; R.combo++; const idx = S.review.indexOf(p.key); if(idx>=0 && Math.random()<.6) S.review.splice(idx,1); }
+  else R.combo = 0;
+  R.res[R.i] = clean; save();
+  SFX.good(); confetti(clean?18:8);
+  mascotAnim('m-jump'); bubble(pick(PRAISE_E));
+  const pc = $('#petC'); pc.classList.remove('jump'); void pc.offsetWidth; pc.classList.add('jump');
+  if(clean) flyStar(keyEl);
+  let id = line || 'praise' + rnd(0,7);
+  if(clean && R.combo>0 && R.combo%3===0){ id = 'combo'; toast('🔥'); }
+  await say(id);
+  await sleep(400);
+  if(myId!==ansId) return;
+  R.i++; nextProblem();
 }
 let lastGag = -1;
 async function gag(){
@@ -810,7 +918,7 @@ async function gag(){
   if(g.m) mascotAnim(g.m);
   bubble(pick(['😵','🙈','😜','🤪','😂']));
   (SFX[g.s]||SFX.boing)();
-  await say(g.say);
+  await say('gag'+gi);
   await sleep(500);
   m.firstChild.textContent = mascotChar; box.innerHTML='';
 }
@@ -839,39 +947,88 @@ async function endRound(){
   hintToken++; busy = true;
   show('end'); renderPath();
   const good = R.res.filter(x=>x===true).length;
-  $('#endTrophy').textContent = good===R.n ? '🏆' : good >= R.n/2 ? '🥇' : '🎖️';
+  const perfect = good===R.n;
+  $('#endTrophy').textContent = perfect ? '🏆' : good >= R.n/2 ? '🥇' : '🎖️';
   $('#endStars').innerHTML = R.res.map(x=>`<span>${x?'⭐':'☆'}</span>`).join('');
   $('#endBtns').style.visibility='hidden';
   SFX.fanfare(); confetti(40);
-  const nm = S.settings.name ? ', ' + S.settings.name : '';
-  await say(good===R.n ? 'Úžasné' + nm + '! Všechno správně!' : 'Hotovo' + nm + '! Máš ' + good + (good===1?' hvězdičku.':good>=2&&good<=4?' hvězdičky.':' hvězdiček.'));
-  // sticker gift
-  const w = WORLDS[S.world]; const have = S.stickers[w.id] || (S.stickers[w.id]=[]);
-  const missing = w.stickers.filter(s=>!have.includes(s));
+  S.rounds = (S.rounds||0) + 1; save();
+  await say(perfect ? 'end_all' : 'end');
   const gift = $('#endGift');
-  if(missing.length){
-    gift.innerHTML = `<button class="giftbox" id="giftBtn">🎁</button>`;
-    say('Ťukni na dárek!');
+  // stickers: from the current world; when it is complete, from another unlocked unfinished world
+  const pool = () => {
+    const order = [S.world, ...WORLDS.map((_,i)=>i).filter(i=>i!==S.world)];
+    for(const i of order){ const w = WORLDS[i]; if(S.stars < w.need) continue;
+      const have = S.stickers[w.id]||[]; if(w.stickers.some(x=>!have.includes(x))) return w; }
+    return null;
+  };
+  if(pool()){
+    gift.innerHTML = `<button class="giftbox" id="giftBtn">${perfect?'🎁🎁':'🎁'}</button>`;
+    say('gift');
     await new Promise(res=>{ $('#giftBtn').onclick = res; });
-    const s = pick(missing); have.push(s); save();
-    SFX.fanfare(); confetti(30);
-    gift.innerHTML = `<div class="reveal">${s}</div>`;
-    await say('Nová nálepka do sbírky!');
-  } else {
-    gift.innerHTML = `<div class="reveal">👑</div>`;
-    await say('Máš všechny nálepky z tohoto světa!');
+    const got = [], touched = new Set();
+    for(let k=0; k<(perfect?2:1); k++){
+      const w = pool(); if(!w) break;
+      const have = S.stickers[w.id] || (S.stickers[w.id]=[]);
+      const st = pick(w.stickers.filter(x=>!have.includes(x))); have.push(st); got.push(st); touched.add(w.id);
+    }
+    save(); SFX.fanfare(); confetti(30);
+    gift.innerHTML = `<div class="reveal" style="${got.length>1?'font-size:min(26vw,120px)':''}">${got.join(' ')}</div>`;
+    await say(got.length>1 ? 'double' : 'sticker');
+    // a crown for every world whose album is now complete
+    for(const w of WORLDS){
+      const have = S.stickers[w.id]||[];
+      if(touched.has(w.id) && have.length===w.stickers.length && !S.crowns.includes(w.id)){
+        S.crowns.push(w.id); save(); await sleep(500);
+        gift.innerHTML = `<div class="reveal">👑${w.mascot}</div>`; SFX.fanfare(); confetti(50);
+        await say('crown');
+      }
+    }
   }
+  // magic egg every 3rd round -> a new pet friend
+  if(S.rounds % 3 === 0 && PETS.some(p=>!S.pets.includes(p))) await hatchEgg(gift);
   // new world?
   const un = unlockedWorlds();
   if(un > R.startUnlocked){
     const nw = WORLDS[un-1];
     await sleep(600);
     gift.innerHTML = `<div class="reveal">🔓${nw.mascot}</div>`; SFX.fanfare(); confetti(50);
-    await say('Hurá! Odemkla jsi nový svět: ' + nw.name + '!');
+    await say('unlock'+(un-1));
     S.world = un-1; save(); applyTheme();
   }
   $('#endBtns').style.visibility='visible'; busy = false;
 }
+async function hatchEgg(gift){
+  await sleep(500);
+  gift.innerHTML = `<button class="giftbox egg" id="eggBtn">🥚</button>`;
+  SFX.pop(); say('egg');
+  let taps = 0;
+  await new Promise(res=>{ $('#eggBtn').onclick = ()=>{
+    taps++; tone(300+taps*160,0,.15,'triangle',.22);
+    const e = $('#eggBtn'); e.classList.remove('crack'); void e.offsetWidth; e.classList.add('crack');
+    if(taps===2) e.textContent = '🐣';
+    if(taps>=3) res();
+  }; });
+  const pet = pick(PETS.filter(p=>!S.pets.includes(p)));
+  S.pets.push(pet); S.pet = pet; save(); showPet();
+  SFX.fanfare(); confetti(40);
+  gift.innerHTML = `<div class="reveal">${pet}</div>`;
+  await say('hatch');
+}
+
+/* ---------- pets ---------- */
+function showPet(){ $('#homePet').textContent = S.pet||''; $('#petC').textContent = S.pet||''; }
+function renderPets(){
+  $('#petCount').textContent = S.pets.length + '/' + PETS.length;
+  $('#petGrid').innerHTML = PETS.map(p=> S.pets.includes(p)
+    ? `<button class="slot has petslot ${p===S.pet?'sel':''}" data-p="${p}">${p}</button>`
+    : `<span class="slot no petslot">?</span>`).join('');
+}
+$('#petGrid').addEventListener('click', e=>{
+  const b = e.target.closest('[data-p]'); if(!b) return;
+  S.pet = b.dataset.p; save(); showPet(); renderPets(); SFX.pop(); say('petpick');
+});
+$('#petsBtn').onclick = ()=>{ SFX.tap(); renderPets(); show('petsS'); say('pets'); };
 
 /* =============================================================
    PARENT SETTINGS
@@ -883,7 +1040,6 @@ function renderParent(){
   $$('#parent .opt[data-set]').forEach(o=>{
     const k = o.dataset.set; o.querySelectorAll('button').forEach(b=>b.classList.toggle('on', String(st[k])===b.dataset.v));
   });
-  $('#nameInp').value = st.name||'';
   renderVoices();
   const pct = S.answered ? Math.round(100*S.correct/S.answered) : 0;
   const catName = {'2r':'2 čísla, výsledek','3r':'3 čísla, výsledek','2m':'2 čísla, chybějící číslo','3m':'3 čísla, chybějící číslo'};
@@ -905,11 +1061,15 @@ function renderParent(){
 }
 function renderVoices(){
   const vs = csVoices(), box = $('#voiceList'); if(!box) return;
-  if(!vs.length){ box.innerHTML = '<div class="small">V tomto zařízení/prohlížeči není český hlas. Návod na doinstalování je níže.</div>'; return; }
-  box.innerHTML = vs.map((v,i)=>`<button data-vn="${i}" class="${csVoice && v.name===csVoice.name?'on':''}">▶ ${v.name.replace(/Microsoft |Online |\(Natural\)|- Czech.*|\(Czech.*\)/g,'').trim()}${voiceScore(v)>=80?' ⭐':''}</button>`).join('');
+  let h = '';
+  if(MP3) h += `<button data-vn="mp3" class="${useMP3()?'on':''}">▶ 🎧 Vlasta – nahrávky ⭐</button>`;
+  h += vs.map((v,i)=>`<button data-vn="${i}" class="${!useMP3() && csVoice && v.name===csVoice.name?'on':''}">▶ ${v.name.replace(/Microsoft |Online |\(Natural\)|- Czech.*|\(Czech.*\)/g,'').trim()}${voiceScore(v)>=80?' ⭐':''}${voiceScore(v)<=10?' (mužský)':''}</button>`).join('');
+  if(!MP3 && !vs.length) h = '<div class="small">V tomto zařízení/prohlížeči není český hlas.</div>';
+  box.innerHTML = h;
   box.querySelectorAll('button').forEach(b=>b.onclick = ()=>{
-    const v = vs[+b.dataset.vn]; S.settings.voice = v.name; csVoice = v; save(); renderVoices();
-    say('Ahoj! Já jsem tvoje průvodkyně. Výborně, to je správně!', {force:'test'});
+    if(b.dataset.vn==='mp3'){ S.settings.voice='__mp3__'; }
+    else { const v = vs[+b.dataset.vn]; S.settings.voice = v.name; csVoice = v; }
+    save(); renderVoices(); say('test', {force:'test'});
   });
 }
 $('#maxRange').addEventListener('input', e=>{ S.settings.max = +e.target.value; $('#maxLbl').textContent = S.settings.max; save(); });
@@ -917,7 +1077,6 @@ $$('#parent .opt[data-set]').forEach(o=>o.addEventListener('click', e=>{
   const b = e.target.closest('button'); if(!b) return;
   S.settings[o.dataset.set] = b.dataset.v; save(); renderParent(); SFX.tap();
 }));
-$('#nameInp').addEventListener('input', e=>{ S.settings.name = e.target.value.trim(); save(); });
 $('#presetA').onclick = ()=>{ Object.assign(S.settings,{max:5,count:'3',ops:'both',type:'result'}); save(); renderParent(); };
 $('#presetB').onclick = ()=>{ Object.assign(S.settings,{max:5,count:'mix',ops:'both',type:'mix'}); save(); renderParent(); };
 $('#presetC').onclick = ()=>{ Object.assign(S.settings,{max:10,count:'mix',ops:'both',type:'mix'}); save(); renderParent(); };
@@ -932,7 +1091,7 @@ $('#resetBtn').onclick = (e)=>{
    INIT
    ============================================================= */
 if(S.world >= unlockedWorlds()) S.world = 0;
-applyTheme(); show('home');
+applyTheme(); showPet(); show('home');
 </script>
 </body>
 </html>
