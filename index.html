@@ -187,6 +187,18 @@ td{padding:3px 6px;border-bottom:1px solid #eee}
 
 .toast{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);z-index:70;font-size:min(20vw,110px);pointer-events:none;animation:toast 1.4s forwards}
 @keyframes toast{0%{transform:translate(-50%,-50%) scale(0)}25%{transform:translate(-50%,-50%) scale(1.25)}70%{opacity:1}100%{transform:translate(-50%,-90%) scale(1);opacity:0}}
+.pw{position:relative;display:inline-block}
+.pw i{position:absolute;left:50%;top:-.3em;transform:translateX(-50%) rotate(-10deg);font-size:.6em;font-style:normal;line-height:1;pointer-events:none}
+.pw i.low{top:.12em;transform:translateX(-50%)}
+.pw i.high{top:-.45em;transform:translateX(-50%)}
+.hatslot{width:64px;height:64px;font-size:40px}
+.hatslot.sel{outline:5px solid var(--accent);outline-offset:2px}
+#problem{position:relative}
+#problem.golden{background:linear-gradient(135deg,#fffbe0,#fde68a);box-shadow:0 8px 0 #f59e0b,0 0 28px #fbbf24;animation:gold 1s ease-in-out infinite alternate}
+#problem.golden::after{content:'⭐ ×2';position:absolute;top:-18px;right:14px;background:#f59e0b;color:#fff;border-radius:99px;padding:0 14px;font-size:24px;font-weight:800;box-shadow:0 3px 0 #0003}
+@keyframes gold{to{box-shadow:0 8px 0 #f59e0b,0 0 48px #fde047}}
+#dailyBtn{font-size:min(12vw,9vh,64px);line-height:1;padding:0}
+#daily{align-items:center;justify-content:center;gap:14px;text-align:center}
 </style>
 </head>
 <body>
@@ -205,6 +217,7 @@ td{padding:3px 6px;border-bottom:1px solid #eee}
       <div class="mascotrow"><div class="bigmascot" id="homeMascot">🦄</div><div class="homepet" id="homePet"></div></div>
       <button class="playbtn" id="playBtn" aria-label="Hrát">▶</button>
       <div class="nextworld" id="nextWorld"></div>
+      <button class="giftbox" id="dailyBtn" aria-label="Dárek na dnešek" style="display:none">🎁</button>
       <div class="homerow">
         <button class="btn" id="worldsBtn" aria-label="Světy">🗺️</button>
         <button class="btn" id="albumBtn" aria-label="Nálepky">📒</button>
@@ -250,7 +263,15 @@ td{padding:3px 6px;border-bottom:1px solid #eee}
   <!-- PETS -->
   <section id="petsS" class="screen">
     <div class="topbar"><button class="btn" data-home>🏠</button><div class="sp"></div><div class="starpill">🐾 <span id="petCount">0</span></div></div>
-    <div class="album"><div class="arow" id="petGrid" style="justify-content:center"></div></div>
+    <div class="album"><div class="arow" id="petGrid" style="justify-content:center"></div><div class="arow" id="hatGrid" style="justify-content:center"></div></div>
+  </section>
+
+  <!-- DAILY GIFT -->
+  <section id="daily" class="screen">
+    <div id="dailyGift"></div>
+    <div class="homerow" id="dailyBtns" style="visibility:hidden">
+      <button class="btn" data-home style="min-width:84px;min-height:84px;font-size:44px">🏠</button>
+    </div>
   </section>
 
   <!-- END OF ROUND -->
@@ -375,7 +396,53 @@ const WORLDS = [
   {id:'park', name:'Zábavní park', mascot:'🐼', rel:435, bg:['#fbcfe8','#c4b5fd'], accent:'#f43f5e', accent2:'#8b5cf6',
    items:['🎈','🍿','🍦','🎠','🍭'], stickers:['🎡','🎢','🎠','🎪','🎈','🍿','🎟️','🧸'], floats:['🎈','🎈','✨','🎉'], ground:['#a78bfa','#8b5cf6']},
 ];
+/* ---- verze 3: 18 nových světů (4 pojmenované + 14 tajných překvapení). need = S.newBase2 + rel2 ---- */
+WORLDS.push(
+  {id:'kocky', name:'Kočičí království', mascot:'🐱', rel2:0, bg:['#fde2f3','#c7b8ff'], accent:'#ff6fb5', accent2:'#7c3aed',
+   items:['🐟','🧶','🐭','🥛','🐾'], stickers:['🐱','😺','😸','🐈','🐈‍⬛','🧶','🐟','🐾'], floats:['🐾','🧶','✨','🐟'], ground:['#f9a8d4','#e879f9']},
+  {id:'zombici', name:'Legrační zombíci', mascot:'🧟‍♀️', rel2:40, bg:['#d9f99d','#c4b5fd'], accent:'#65a30d', accent2:'#7c3aed',
+   items:['🍌','🍕','🎈','🍩','🧦'], stickers:['🧟‍♀️','🧟','🦴','🍕','🧦','🎈','🍩','🎩'], floats:['🎈','🦴','✨','🍌'], ground:['#65a30d','#3f6212']},
+  {id:'roboti', name:'Robotův svět', mascot:'🤖', rel2:85, bg:['#e0f2fe','#94a3b8'], accent:'#0ea5e9', accent2:'#f97316',
+   items:['⚙️','🔧','🔋','💡','🔩'], stickers:['🤖','🦾','🔋','🛰️','⚙️','💡','🔧','🕹️'], floats:['⚙️','✨','💡','🔩'], ground:['#94a3b8','#64748b']},
+  {id:'kostky', name:'Kostičkový svět', mascot:'👷‍♀️', rel2:135, bg:['#bef264','#38bdf8'], accent:'#16a34a', accent2:'#92400e',
+   items:['🧱','🌳','💎','🌲','⛏️'], stickers:['🐷','🐑','🐮','🐔','🌳','💎','⛏️','🏠'], floats:['☁️','🟩','🧱','✨'], ground:['#65a30d','#78350f']},
+  // ---- tajné světy (v seznamu světů jsou schované, dokud je nevyhraje) ----
+  {id:'karkulka', secret:true, name:'Cesta k babičce', mascot:'👧', rel2:190, bg:['#bbf7d0','#fecaca'], accent:'#dc2626', accent2:'#15803d',
+   items:['🧺','🍰','🌹','🍄','🌲'], stickers:['🧺','🍰','🌹','🍄','🌲','🏡','🦊','🐦'], floats:['🍃','🌸','🦋','🍂'], ground:['#4ade80','#16a34a']},
+  {id:'snehurka', secret:true, name:'Domek trpaslíků', mascot:'👸', rel2:250, bg:['#e0f2fe','#c4b5fd'], accent:'#e11d48', accent2:'#4f46e5',
+   items:['🍎','💎','⛏️','🍄','🕯️'], stickers:['👸','🍎','⛏️','🍄','💎','🏡','🦌','🕯️'], floats:['❄️','🍎','✨','🍃'], ground:['#a5b4fc','#818cf8']},
+  {id:'popelka', secret:true, name:'Popelčin bál', mascot:'👠', rel2:315, bg:['#fbcfe8','#a5b4fc'], accent:'#d946ef', accent2:'#6366f1',
+   items:['👠','🎃','🌟','🕰️','👑'], stickers:['👠','🎃','🐭','🕰️','🏰','👗','🌟','🐴'], floats:['✨','🌟','💃','🎶'], ground:['#c4b5fd','#a78bfa']},
+  {id:'pernik', secret:true, name:'Perníková chaloupka', mascot:'🏡', rel2:385, bg:['#fed7aa','#fbcfe8'], accent:'#b45309', accent2:'#ec4899',
+   items:['🍪','🍬','🍭','🥨','🍫'], stickers:['🏡','🍪','🍬','🍭','🥨','🍫','🍩','🧁'], floats:['🍬','🍭','🍪','✨'], ground:['#d97706','#92400e']},
+  {id:'labut', secret:true, name:'Labutí rybník', mascot:'🦢', rel2:460, bg:['#cffafe','#bae6fd'], accent:'#0ea5e9', accent2:'#14b8a6',
+   items:['🦢','🌸','🐟','🌾','🦆'], stickers:['🦢','🦆','🐥','🐟','🌸','🌾','🐸','🐚'], floats:['🫧','🌸','🦋','✨'], ground:['#67e8f9','#22d3ee']},
+  {id:'palecka', secret:true, name:'Palečkova louka', mascot:'🌷', rel2:540, bg:['#fef9c3','#fbcfe8'], accent:'#ec4899', accent2:'#65a30d',
+   items:['🌷','🐞','🦋','🌼','🐝'], stickers:['🌷','🐞','🦋','🌼','🐝','🍀','🐸','🌻'], floats:['🌼','🦋','🌸','🐝'], ground:['#86efac','#4ade80']},
+  {id:'alenka', secret:true, name:'Říše divů', mascot:'🐇', rel2:625, bg:['#e9d5ff','#fde68a'], accent:'#a855f7', accent2:'#f59e0b',
+   items:['🍵','🃏','🎩','⏰','🌹'], stickers:['🐇','🍵','🃏','🎩','⏰','🌹','🐛','🍄'], floats:['🃏','⏰','✨','🌹'], ground:['#c084fc','#9333ea']},
+  {id:'zlatovlaska', secret:true, name:'Zlatý zámek', mascot:'👱‍♀️', rel2:715, bg:['#fef08a','#fdba74'], accent:'#f59e0b', accent2:'#dc2626',
+   items:['☀️','👑','🌻','✨','🕊️'], stickers:['👱‍♀️','👑','☀️','🌻','🕊️','🏰','🗝️','💛'], floats:['☀️','✨','🌻','🕊️'], ground:['#fbbf24','#d97706']},
+  {id:'vodnik', secret:true, name:'Vodníkův rybník', mascot:'🐸', rel2:810, bg:['#99f6e4','#38bdf8'], accent:'#0d9488', accent2:'#65a30d',
+   items:['🐸','🐟','🫧','🌿','🦆'], stickers:['🐸','🐟','🫧','🌿','🦆','🐢','🦋','🍃'], floats:['🫧','🐟','🍃','✨'], ground:['#2dd4bf','#0f766e']},
+  {id:'ohnivak', secret:true, name:'Zlatý pták Ohnivák', mascot:'🦚', rel2:910, bg:['#fecaca','#fde68a'], accent:'#ea580c', accent2:'#7c3aed',
+   items:['🔥','✨','🍎','🌟','🦚'], stickers:['🦚','🔥','🍎','🌟','✨','🦅','🏰','🗡️'], floats:['🔥','✨','🌟','🍂'], ground:['#fb923c','#c2410c']},
+  {id:'knihovna', secret:true, name:'Čarovná knihovna', mascot:'📚', rel2:1015, bg:['#fef3c7','#c7d2fe'], accent:'#7c3aed', accent2:'#d97706',
+   items:['📖','🔖','✏️','🦉','🔮'], stickers:['📚','📖','🔖','✏️','🦉','🔮','🕯️','📜'], floats:['📖','✨','🔖','🦉'], ground:['#a16207','#713f12']},
+  {id:'vcely', secret:true, name:'Včelí království', mascot:'🐝', rel2:1125, bg:['#fef9c3','#fde047'], accent:'#f59e0b', accent2:'#92400e',
+   items:['🍯','🌻','🐝','🌼','🧁'], stickers:['🐝','🍯','🌻','🌼','🐞','🦋','🌷','🏵️'], floats:['🐝','🌼','🍯','✨'], ground:['#facc15','#ca8a04']},
+  {id:'farma', secret:true, name:'Veselá farma', mascot:'🐮', rel2:1240, bg:['#dcfce7','#bae6fd'], accent:'#16a34a', accent2:'#dc2626',
+   items:['🥕','🥚','🍎','🌽','🥛'], stickers:['🐮','🐷','🐔','🐑','🐴','🦆','🌽','🚜'], floats:['☀️','🌾','🐔','🌻'], ground:['#a3e635','#65a30d']},
+  {id:'duha', secret:true, name:'Duhová země', mascot:'🌈', rel2:1360, bg:['#fecdd3','#a5f3fc'], accent:'#ec4899', accent2:'#6366f1',
+   items:['🌈','☁️','⭐','🎈','💖'], stickers:['🌈','☁️','⭐','🎈','💖','🦄','🌟','🧚'], floats:['🌈','☁️','✨','💖'], ground:['#fda4af','#f9a8d4']},
+  {id:'dinoskolka', name:'Dinosauří školka', mascot:'🦖', rel2:1480, bg:['#d9f99d','#fde68a'], accent:'#65a30d', accent2:'#ea580c',
+   items:['🥚','🦕','🌴','🍃','🌋'], stickers:['🦖','🦕','🥚','🐣','🌴','🌋','🦴','🍃'], floats:['🍃','🥚','🦴','✨'], ground:['#84cc16','#4d7c0f']}
+);
+const FIRST_NEW2 = WORLDS.findIndex(w=>w.rel2!==undefined);
 const PETS = ['🐶','🐱','🐰','🐹','🐼','🐨','🦊','🐯','🐸','🐵','🐥','🐢','🐞','🐝','🦔','🐿️','🦩','🦦','🐳','🐙','🦥','🐌','🐑','🐴','🐮','🐷','🐔','🦄','🐲','🦋'];
+PETS.push('🐻','🦉','🦢','🦚','🐘','🦒','🦓','🦘','🐬','🦭','🦌','🦝','🐧','🦜','🦁','🐭');
+const HATS = ['🎀','👑','👒','🎩','🧢','🎓','🌸','🕶️','⭐','🍀'];
+const HAT_CLS = {'🕶️':'low','⭐':'high'};
 const NUMW = ['nula','jedna','dva','tři','čtyři','pět','šest','sedm','osm','devět','deset','jedenáct','dvanáct','třináct','čtrnáct','patnáct','šestnáct','sedmnáct','osmnáct','devatenáct','dvacet'];
 const PRAISE = ['Výborně!','Super!','Paráda!','Bezva!','Jsi šikulka!','Hurá, správně!','Skvělé!','To je ono!'];
 const PRAISE_E = ['🤩','🥳','😍','🌟','💖','👏'];
@@ -408,6 +475,13 @@ const PH = {
   hatch:'Hurá! Vylíhl se nový kamarád!',
   pets:'Vyber si kamaráda, který s tebou bude počítat.',
   petpick:'Tohle je tvůj kamarád!',
+  newworlds2:'Ahoj! Čekají na tebe nové světy a spousta překvapení. Začínáme u koček!',
+  golden:'Zlatý příklad! Za něj budou dvě hvězdičky.',
+  daily:'Dárek na dnešek! Ťukni na něj.',
+  hat:'Nový klobouk pro tvého kamaráda!',
+  hats:'Vyber kamarádovi klobouk.',
+  hatpick:'To mu moc sluší!',
+  nodaily:'Hurá! Dnešní překvapení!',
 };
 PRAISE.forEach((t,i)=>PH['praise'+i]=t);
 const GAGS = [
@@ -424,15 +498,25 @@ const GAGS = [
   {m:'m-shiver', g:'walk',  e:'👻', s:'boing', say:'Búúú! Malý duch říká: zkus to znovu!'},
   {m:'',         g:'walk',  e:'🐧', s:'quack', say:'Tučňák jde kolem a kroutí hlavou. Ještě jednou!'},
 ];
+GAGS.push(
+  {m:'',         g:'walk',  e:'🐱', s:'meow',  say:'Mňau! Kočička říká: zkus to znova!'},
+  {m:'m-shiver', g:'walk',  e:'🧟‍♀️', s:'boing', say:'Zombík šourá kolem a zívá. Zkus to ještě jednou!'},
+  {m:'m-spin',   g:'burst', e:'🤖', s:'beep',  say:'Píp píp! Robot to přepočítává. Zkus to znova!'},
+  {m:'',         g:'walk',  e:'🐝', s:'boing', say:'Bzzz! Včelka říká: nevadí, zkus to znovu!'},
+  {m:'m-squish', g:'drop',  e:'🍮', s:'splat', say:'Žbluňk! Na hlavu spadl pudink!'},
+  {m:'m-slip',   g:'burst', e:'🫧', s:'pop',   say:'Ups, mýdlové bublinky! Zkus to znova.'},
+  {m:'',         g:'walk',  e:'🐘', s:'toot',  say:'Slon troubí: tuuut! Ještě jednou!'},
+  {m:'m-shiver', g:'burst', e:'🌈', s:'boing', say:'Duha se rozsypala! Zkus to znovu!'}
+);
 GAGS.forEach((g,i)=>PH['gag'+i]=g.say);
-WORLDS.forEach((w,i)=>{ PH['world'+i]=w.name; PH['unlock'+i]='Hurá! Odemkla jsi nový svět: '+w.name+'!'; });
+WORLDS.forEach((w,i)=>{ PH['world'+i]=w.name; PH['unlock'+i]=(w.secret?'Překvapení! Odemkla jsi tajný svět: ':'Hurá! Odemkla jsi nový svět: ')+w.name+'!'; });
 
 /* =============================================================
    STATE
    ============================================================= */
 const KEY = 'kouzelnePocitani_v1';
 const DEFAULT = {
-  stars:0, answered:0, correct:0, world:0, stickers:{}, seenIntro:false, pets:[], pet:'', rounds:0, crowns:[], review:[], stats:{}, cats:{},
+  stars:0, answered:0, correct:0, world:0, stickers:{}, seenIntro:false, pets:[], pet:'', rounds:0, crowns:[], review:[], stats:{}, cats:{}, hats:[], hat:'', giftDay:'',
   settings:{max:5,count:'3',ops:'both',type:'result',perRound:'10',zeros:'rare',pictures:'hint',readAloud:'1',sound:'1',name:'',voice:'',rate:'1'}
 };
 let S;
@@ -445,6 +529,14 @@ function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} 
 load();
 if(S.newBase===undefined){ S.newBase = Math.max(S.stars, 170); S.announceNew = true; S.world = 5; save(); }
 WORLDS.forEach(w=>{ if(w.rel!==undefined) w.need = S.newBase + w.rel; });
+// verze 3: nové světy navazují za těmi původními, od aktuálního počtu hvězdiček (postup se nemaže)
+if(S.newBase2===undefined){
+  S.newBase2 = Math.max(S.stars, S.newBase + 435); S.announceNew2 = true;
+  if(S.stars >= S.newBase2) S.world = FIRST_NEW2;
+  save();
+}
+WORLDS.forEach(w=>{ if(w.rel2!==undefined) w.need = S.newBase2 + w.rel2; });
+const dayKey = () => new Date().toDateString();
 
 /* =============================================================
    HELPERS
@@ -483,6 +575,8 @@ const SFX = {
   toot(){ tone(95,0,.6,'sawtooth',.2,70); tone(100,.05,.5,'square',.06,80); },
   fanfare(){ [523,523,659,784,659,784,1046].forEach((f,i)=>tone(f,i*.13,.22,'triangle',.2)); },
   pop(){ tone(300,0,.12,'sine',.2,900); },
+  meow(){ tone(600,0,.45,'sine',.16,900); tone(900,.3,.35,'sine',.12,500); },
+  beep(){ [880,660,880,990].forEach((f,i)=>tone(f,i*.12,.09,'square',.08)); },
 };
 
 /* =============================================================
@@ -580,11 +674,12 @@ function show(id){
 }
 function renderHome(){
   $('#homeStars').textContent = S.stars;
+  $('#dailyBtn').style.display = (S.giftDay===dayKey()) ? 'none' : 'block';
   const nxt = WORLDS.find(w=>w.need > S.stars);
   if(nxt){
     const prevNeed = [...WORLDS].reverse().find(w=>w.need<=S.stars).need;
     const pct = Math.round(100*(S.stars-prevNeed)/(nxt.need-prevNeed));
-    $('#nextWorld').innerHTML = `<span style="font-size:34px;white-space:nowrap">🔒${nxt.mascot}</span><div class="bar"><i style="width:${pct}%"></i></div><span>${S.stars}/${nxt.need}⭐</span>`;
+    $('#nextWorld').innerHTML = `<span style="font-size:34px;white-space:nowrap">🔒${nxt.secret?'🎁':nxt.mascot}</span><div class="bar"><i style="width:${pct}%"></i></div><span>${S.stars}/${nxt.need}⭐</span>`;
     $('#nextWorld').style.display='flex';
   } else { $('#nextWorld').innerHTML = '👑 '+WORLDS.map(w=>w.mascot).join(''); }
 }
@@ -597,10 +692,11 @@ document.addEventListener('click', e=>{
 function renderWorlds(){
   $$('.starsNow').forEach(x=>x.textContent=S.stars);
   $('#worldGrid').innerHTML = WORLDS.map((w,i)=>{
-    const locked = S.stars < w.need;
+    const locked = S.stars < w.need, hid = locked && w.secret;
     const got = (S.stickers[w.id]||[]).length;
-    return `<button class="wcard ${i===S.world?'sel':''}" data-w="${i}" style="background:linear-gradient(160deg,${w.bg[0]},${w.bg[1]})">
-      <div class="e">${w.mascot}</div><div class="stk">📒 ${got}/${w.stickers.length}</div>${got===w.stickers.length?'<div class="crown">👑</div>':''}
+    const bg = hid ? '#c4b5fd,#7c3aed' : `${w.bg[0]},${w.bg[1]}`;
+    return `<button class="wcard ${i===S.world?'sel':''}" data-w="${i}" style="background:linear-gradient(160deg,${bg})">
+      <div class="e">${hid?'🎁':w.mascot}</div>${hid?'':`<div class="stk">📒 ${got}/${w.stickers.length}</div>`}${got===w.stickers.length?'<div class="crown">👑</div>':''}
       ${locked?`<div class="lock"><div style="font-size:50px">🔒</div>${w.need} ⭐</div>`:''}</button>`;
   }).join('');
 }
@@ -624,6 +720,11 @@ function renderAlbum(){
   $('#albumCount').textContent = tot + '/' + WORLDS.length*8;
 }
 $('#albumBtn').onclick = ()=>{ SFX.tap(); renderAlbum(); show('albumS'); };
+$('#albumList').addEventListener('click', e=>{
+  const sl = e.target.closest('.slot.has'); if(!sl) return;
+  SFX.pop(); confetti(5);
+  sl.animate([{transform:'scale(1) rotate(0)'},{transform:'scale(1.6) rotate(-14deg)'},{transform:'scale(1) rotate(0)'}],{duration:500});
+});
 
 /* parent gate: hold 1.5 s */
 (function(){
@@ -729,13 +830,15 @@ function nextProblem(first){
   hintToken++;
   if(!$('#play').classList.contains('on')) return;
   if(R.i >= R.n){ return endRound(); }
-  R.p = genProblem(); R.tries = 0; R.item = pick(WORLDS[S.world].items); R.helped = false; R.hinted = false; R.guide = null;
+  R.p = genProblem(); R.golden = R.i>0 && Math.random()<.08; R.tries = 0; R.item = pick(WORLDS[S.world].items); R.helped = false; R.hinted = false; R.guide = null;
   renderPath(); renderProblem(); $('#pills').innerHTML=''; $('#gag').innerHTML='';
   renderScene(S.settings.pictures==='always');
   busy = false;
   if(first && !S.seenIntro){ intro(); }
   else if(first && S.announceNew && S.stars >= WORLDS[5].need){ S.announceNew = false; save(); say('newworlds'); }
+  else if(first && S.announceNew2 && S.stars >= WORLDS[FIRST_NEW2].need){ S.announceNew2 = false; save(); say('newworlds2'); }
   else if(first){ say(pick(['start1','start2','start3'])); }
+  else if(R.golden){ toast('✨'); say('golden'); }
 }
 async function intro(){
   S.seenIntro = true; save(); busy = true;
@@ -759,6 +862,7 @@ function renderProblem(filled=null, cls=''){
   h += `<span class="tok op">=</span>`;
   h += p.miss==='r' ? box(filled) : `<span class="tok num">${p.result}</span>`;
   $('#problem').innerHTML = h;
+  $('#problem').classList.toggle('golden', !!(R && R.golden));
   if(R.guide) highlightGuide();
 }
 
@@ -890,7 +994,7 @@ async function solved(myId, keyEl, line){
   const p = R.p; const [st, ct] = stat(p);
   const clean = R.tries===0 && !R.helped;   // a star only without mistakes and without help
   if(R.tries===0){ st.a++; ct.a++; S.answered++; }
-  if(clean){ S.correct++; S.stars++; R.combo++; const idx = S.review.indexOf(p.key); if(idx>=0 && Math.random()<.6) S.review.splice(idx,1); }
+  if(clean){ S.correct++; S.stars += (R.golden?2:1); if(R.golden) confetti(30); R.combo++; const idx = S.review.indexOf(p.key); if(idx>=0 && Math.random()<.6) S.review.splice(idx,1); }
   else R.combo = 0;
   R.res[R.i] = clean; save();
   SFX.good(); confetti(clean?18:8);
@@ -987,11 +1091,13 @@ async function endRound(){
   }
   // magic egg every 3rd round -> a new pet friend
   if(S.rounds % 3 === 0 && PETS.some(p=>!S.pets.includes(p))) await hatchEgg(gift);
+  if(S.rounds % 5 === 0 && S.pet && HATS.some(h=>!S.hats.includes(h))) await giveHat(gift);
   // new world?
   const un = unlockedWorlds();
   if(un > R.startUnlocked){
     const nw = WORLDS[un-1];
     await sleep(600);
+    if(nw.secret){ gift.innerHTML = `<div class="reveal">🎁❓</div>`; SFX.pop(); await sleep(1200); }
     gift.innerHTML = `<div class="reveal">🔓${nw.mascot}</div>`; SFX.fanfare(); confetti(50);
     await say('unlock'+(un-1));
     S.world = un-1; save(); applyTheme();
@@ -1017,22 +1123,84 @@ async function hatchEgg(gift){
 }
 
 /* ---------- pets ---------- */
-function showPet(){ $('#homePet').textContent = S.pet||''; $('#petC').textContent = S.pet||''; }
+function petHTML(){
+  if(!S.pet) return '';
+  return `<span class="pw">${S.pet}${S.hat?`<i class="${HAT_CLS[S.hat]||''}">${S.hat}</i>`:''}</span>`;
+}
+function showPet(){ $('#homePet').innerHTML = petHTML(); $('#petC').innerHTML = petHTML(); }
 function renderPets(){
   $('#petCount').textContent = S.pets.length + '/' + PETS.length;
   $('#petGrid').innerHTML = PETS.map(p=> S.pets.includes(p)
     ? `<button class="slot has petslot ${p===S.pet?'sel':''}" data-p="${p}">${p}</button>`
     : `<span class="slot no petslot">?</span>`).join('');
+  $('#hatGrid').innerHTML = (S.hats.length?`<button class="slot has hatslot ${!S.hat?'sel':''}" data-h="">🚫</button>`:'') + HATS.map(h=> S.hats.includes(h)
+    ? `<button class="slot has hatslot ${h===S.hat?'sel':''}" data-h="${h}">${h}</button>`
+    : `<span class="slot no hatslot">?</span>`).join('');
+}
+async function giveHat(gift){
+  await sleep(500);
+  gift.innerHTML = `<button class="giftbox" id="hatBtn">🎩</button>`;
+  SFX.pop(); say('gift');
+  await new Promise(res=>{ $('#hatBtn').onclick = res; });
+  const h = pick(HATS.filter(x=>!S.hats.includes(x)));
+  S.hats.push(h); S.hat = h; save(); showPet();
+  SFX.fanfare(); confetti(40);
+  gift.innerHTML = `<div class="reveal">${petHTML()}</div>`;
+  await say('hat');
 }
 $('#petGrid').addEventListener('click', e=>{
   const b = e.target.closest('[data-p]'); if(!b) return;
   S.pet = b.dataset.p; save(); showPet(); renderPets(); SFX.pop(); say('petpick');
+});
+$('#hatGrid').addEventListener('click', e=>{
+  const b = e.target.closest('[data-h]'); if(!b) return;
+  S.hat = b.dataset.h; save(); showPet(); renderPets(); SFX.pop(); say('hatpick');
 });
 $('#petsBtn').onclick = ()=>{ SFX.tap(); renderPets(); show('petsS'); say('pets'); };
 
 /* =============================================================
    PARENT SETTINGS
    ============================================================= */
+/* ---------- denní překvapení ---------- */
+$('#dailyBtn').onclick = ()=>{ SFX.pop(); openDaily(); };
+async function openDaily(){
+  S.giftDay = dayKey(); save(); show('daily');
+  const box = $('#dailyGift'); $('#dailyBtns').style.visibility='hidden';
+  box.innerHTML = `<button class="giftbox" id="dgBtn">🎁</button>`;
+  SFX.pop(); say('daily');
+  await new Promise(res=>{ $('#dgBtn').onclick = res; });
+  const stk = WORLDS.filter(w=>S.stars>=w.need && w.stickers.some(x=>!(S.stickers[w.id]||[]).includes(x)));
+  const hatsLeft = HATS.filter(h=>!S.hats.includes(h)), petsLeft = PETS.filter(p=>!S.pets.includes(p));
+  const opts = [];
+  if(stk.length) opts.push('sticker','sticker','sticker');
+  if(hatsLeft.length && S.pet) opts.push('hat','hat');
+  if(petsLeft.length) opts.push('pet');
+  const kind = opts.length ? pick(opts) : 'fun';
+  SFX.fanfare(); confetti(40);
+  if(kind==='sticker'){
+    const w = pick(stk), have = S.stickers[w.id] || (S.stickers[w.id]=[]);
+    const st = pick(w.stickers.filter(x=>!have.includes(x))); have.push(st); save();
+    box.innerHTML = `<div class="reveal">${st}</div>`; await say('sticker');
+    if(have.length===w.stickers.length && !S.crowns.includes(w.id)){
+      S.crowns.push(w.id); save(); await sleep(500);
+      box.innerHTML = `<div class="reveal">👑${w.mascot}</div>`; SFX.fanfare(); confetti(50); await say('crown');
+    }
+  } else if(kind==='hat'){
+    const h = pick(hatsLeft); S.hats.push(h); S.hat = h; save(); showPet();
+    box.innerHTML = `<div class="reveal">${petHTML()}</div>`; await say('hat');
+  } else if(kind==='pet'){
+    const p = pick(petsLeft); S.pets.push(p); S.pet = p; save(); showPet();
+    box.innerHTML = `<div class="reveal">${p}</div>`; await say('hatch');
+  } else {
+    box.innerHTML = `<div class="reveal">🎉</div>`; await say('nodaily');
+  }
+  $('#dailyBtns').style.visibility='visible';
+}
+$('#homeMascot').addEventListener('click', ()=>{
+  SFX.pop(); confetti(8);
+  $('#homeMascot').animate([{transform:'scale(1)'},{transform:'scale(1.25) rotate(-10deg)'},{transform:'scale(1)'}],{duration:500});
+});
+
 function openParent(){ SFX.tap(); renderParent(); show('parent'); }
 function renderParent(){
   const st = S.settings;
